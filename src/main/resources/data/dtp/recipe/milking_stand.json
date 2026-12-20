@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:bucket",
+    "I": "minecraft:iron_ingot",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    " B ",
+    "IPI",
+    "PPP"
+  ],
+  "result": {
+    "id": "dtp:milking_stand"
+  }
+}

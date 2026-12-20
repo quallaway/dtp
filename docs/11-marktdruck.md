@@ -144,6 +144,7 @@ Danach sinkt der Preis mit der Zeit wieder auf den Ruhepreis, schneller, wenn ve
 ### Ziel
 
 - **Typ zuerst:** Mit `events.fastRecovery.chance` (20 %) wird es eine Schnelle Erholung, sonst ein Nachfrageschub. Ziel und Typ stehen schon beim Planen fest.
+- **Keine zwei Erholungen hintereinander:** War das gerade ausgelöste Ereignis eine Schnelle Erholung, oder läuft noch eine, wird das nächste ohne Würfeln ein Nachfrageschub. Sonst könnte eine Erholung die vorige ablösen, sobald Contracts und Wither die Wartezeit unter die Laufzeit drücken.
 - Die **Schnelle Erholung** gilt immer allen Waren. Sie verbraucht weder die Warteschlange neuer Gebiete noch eine Gruppe der Reihum-Auslosung.
 - Ein **Nachfrageschub** gilt immer einer der **freigeschalteten** [Filtergruppen](10-markt.md#filtergruppen), nie allen Waren. Den ganzen Markt trifft nur die Schnelle Erholung, so hat jeder Typ seine eigene Rolle. Ist keine Gruppe frei, wird es eine Schnelle Erholung.
 - **Reihum:** Eine Gruppe ist erst wieder Ziel, wenn alle freigeschalteten einmal dran waren. Kein Ziel kommt zweimal hintereinander, auch nicht über den Beginn einer neuen Runde hinweg.

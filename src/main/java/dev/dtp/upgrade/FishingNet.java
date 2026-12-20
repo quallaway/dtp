@@ -13,10 +13,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Bucketable;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -26,13 +26,13 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import dev.dtp.Dtp;
 
 /**
- * Fischernetz (Skill): tötet die Fische im Wasser rund um den Spieler und legt ihre Beute direkt ins Inventar. Welche
- * Arten das Netz fängt, sagt der Tag {@code #dtp:fishing_net} (Kabeljau, Lachs, Tropenfisch, Kugelfisch). Fische aus
- * dem Eimer bleiben verschont — das sind Aquarienfische.
+ * Fischernetz (Skill): tötet die Fische im Wasser rund um den Spieler und legt ihre Beute dem Spieler vor die Füße.
+ * Welche Arten das Netz fängt, sagt der Tag {@code #dtp:fishing_net} (Kabeljau, Lachs, Tropenfisch, Kugelfisch,
+ * Tintenfisch, Leuchttintenfisch). Fische aus dem Eimer bleiben verschont — das sind Aquarienfische.
  *
- * <p>Getötet wird als Spielerangriff, damit Beute und Erfahrung wie beim Erschlagen fallen. Die Drops fängt
- * {@link #onDrops} ab, solange der Fisch hier gefangen wird; was nicht ins Inventar passt, fällt dem Spieler vor die
- * Füße. Die Erfahrungskugeln entstehen am Fisch und fliegen im kleinen Radius ohnehin zum Spieler.
+ * <p>Getötet wird als Spielerangriff, damit Erfahrung wie beim Erschlagen fällt. Die Drops verwirft {@link #onDrops}
+ * und würfelt die Loot-Table neu, ohne Angreifer: Looting der Waffe und Mehr Beute greifen beim Netz bewusst nicht.
+ * Die Erfahrungskugeln entstehen am Fisch und fliegen im kleinen Radius ohnehin zum Spieler.
  */
 @EventBusSubscriber(modid = Dtp.MODID)
 public final class FishingNet {
@@ -84,8 +84,12 @@ public final class FishingNet {
         if (!NETTED.contains(event.getEntity().getUUID()) || !(event.getSource().getEntity() instanceof Player player)) {
             return;
         }
-        for (ItemEntity drop : event.getDrops()) {
-            DirectDrops.give(player, drop.getItem().copy());
+        LivingEntity fish = event.getEntity();
+        if (fish.level() instanceof ServerLevel level) {
+            // Ohne Angreifer in der Schadensquelle kennt die Loot-Table keine Waffe — kein Looting, kein Mehr Beute.
+            DamageSource neutral = level.damageSources().generic();
+            fish.getLootTable().ifPresent(table -> fish.dropFromLootTable(level, neutral, true, table,
+                    stack -> ItemMagnet.deliver(player, stack)));
         }
         event.setCanceled(true);
     }

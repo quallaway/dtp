@@ -229,7 +229,7 @@ public class BulletinBoardScreen extends PanelScreen<BulletinBoardMenu> {
         // Truhen-Probleme nur als Warnung in der Fußzeile, solange dort keine Meldung steht.
         if (MenuSync.getComponent(d, "message") == null) {
             String warning = d.getBooleanOr("outside", false) ? "dtp.contract.warn_outside"
-                    : d.getIntOr("trade_chests", 0) < 1 ? "dtp.contract.warn_no_trade_chest"
+                    : d.getIntOr("trade_chests", 0) + d.getIntOr("carts", 0) < 1 ? "dtp.contract.warn_no_trade_chest"
                     : d.getIntOr("deposit_chests", 0) < 1 ? "dtp.contract.warn_no_deposit" : null;
             if (warning != null) {
                 g.text(font, Component.translatable(warning), 8, panelHeight() - 14, Gui.WARN, false);

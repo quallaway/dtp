@@ -44,6 +44,7 @@
 | [20 Territorium und serverweite Effekte](20-territorium-und-serverweite-effekte.md) | Hauptbeacon, Grenze, Zugang zu Deepslate und Nether, Server-Upgrades |
 | [21 Beacon-Effekte](21-beacon-effekte.md) | Effektslots, Reichweite, Neben-Beacon, alle Effekte |
 | [30 Persönliche Upgrades](30-persoenliche-upgrades.md) | Werkstatt, Kaufregeln, passive Upgrades |
+| [22 Melkstand](22-melkstand.md) | Kühe automatisch melken, Abklingzeit pro Kuh, Hopper-Seiten |
 | [31 Module und Fähigkeiten](31-module-und-faehigkeiten.md) | Modulslots, automatische Module, aktive Fähigkeiten |
 
 ### Weitere Themen

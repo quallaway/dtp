@@ -108,7 +108,7 @@ Seelensand gibt es fast nur im Nether. Der Chunkloader setzt damit den Nether-Zu
 
 Die Grenze wächst **gleichmäßig in alle Richtungen**, gemessen in Chunks um den Hauptbeacon (`beacon.radiusChunks`, halbe Kantenlänge des Quadrats). Ein Radius ist eine einzige Zahl, braucht keine eigene Oberfläche, nutzt die vorhandene World-Border und passt zur Preiskurve. Eine Vorschau gibt es nicht: Wer an der Grenze entlanggeht, sieht selbst, was dahinter liegt.
 
-Gekauft wird am Beacon im Reiter **Welt** (`border`, Name „Grenzradius", 11 Stufen in einem Feld).
+Gekauft wird am Beacon im Reiter **Welt**: der Grenzradius (`border`, 10 Stufen in einem Feld) und rechts daneben als eigenes Feld **Grenze aufheben** (`border_removal`, eine Stufe, setzt Grenzradius Stufe 10 voraus).
 
 | Stufe | Radius (Chunks) | Radius (Blöcke) | Preis der Stufe |
 |---|---|---|---|
@@ -123,11 +123,11 @@ Gekauft wird am Beacon im Reiter **Welt** (`border`, Name „Grenzradius", 11 St
 | 8 | 80 | 1.280 | 65.000 |
 | 9 | 106 | 1.696 | 90.000 |
 | 10 | 140 | 2.240 | 125.000 |
-| 11 | – | **Grenze entfernt** | 500.000 |
+| Grenze aufheben | – | **Grenze entfernt** | 500.000 |
 
 Zusammen kosten alle Stufen 900.000 Taler. Der Start (385 × 385 Blöcke) ist eng, aber spielbar, und schon die ersten Stufen bringen spürbar Fläche dazu.
 
-**Stufe 11 ist der Abschluss.** Sie kostet ein Vielfaches der vorherigen und hebt die Grenze vollständig auf. Danach ist die Welt offen, und die Grenze ist nie wieder ein Thema. Einen Endgame-Zyklus gibt es bewusst nicht: Ein Durchlauf darf enden, und das Aufheben der Grenze ist ein Ende, das sich wie eines anfühlt.
+**Grenze aufheben ist der Abschluss.** Sie kostet ein Vielfaches der vorherigen und hebt die Grenze vollständig auf. Danach ist die Welt offen, und die Grenze ist nie wieder ein Thema. Einen Endgame-Zyklus gibt es bewusst nicht: Ein Durchlauf darf enden, und das Aufheben der Grenze ist ein Ende, das sich wie eines anfühlt.
 
 Die World-Border wird **nur bei Ereignissen** gesetzt, beim Start und nach jedem Grenzkauf, nicht laufend an den Block gekoppelt. Ein Admin, der die Border selbst ändert, überschreibt sie also, und der nächste Kauf korrigiert sie wieder. Mit `beacon.borderEnabled = false` setzt die Mod keine Border.
 
@@ -135,7 +135,7 @@ Die World-Border wird **nur bei Ereignissen** gesetzt, beim Start und nach jedem
 
 Gebiet jenseits der Grenze ist **nicht betretbar**, das erledigt die Vanilla-World-Border mit ihrer eigenen Darstellung (rote Wand, Warnung bei Annäherung).
 
-Funktionsblöcke außerhalb des Territoriums sind eingeschränkt. Das betrifft alles vor dem Setzen des Beacons, alles in anderen Dimensionen und in der Oberwelt alles jenseits der Grenze (nach Stufe 11 gehört die ganze Oberwelt zum Territorium):
+Funktionsblöcke außerhalb des Territoriums sind eingeschränkt. Das betrifft alles vor dem Setzen des Beacons, alles in anderen Dimensionen und in der Oberwelt alles jenseits der Grenze (nach dem Aufheben der Grenze gehört die ganze Oberwelt zum Territorium):
 
 - Ein Marktstand handelt zu maximalem Marktdruck (rund 5 % des Basiswerts), mit Warnhinweis ([Markt](10-markt.md)).
 - Ein Bulletin-Board ist nur lesbar ([Contracts](12-contracts.md)).
@@ -187,13 +187,13 @@ Neben Grenzradius, Deepslate und Nether (siehe oben):
 | `creeper_griefing` | Creeper-Schutz | 1 | 20.000 | Creeper-Explosionen zerstören keine Blöcke. Schaden an Spielern, Mobs und Entities wie Item-Rahmen bleibt. TNT, Ghast-Feuerbälle, Wither, Betten und Seelenanker sind nicht betroffen |
 | `furnace_speed` | Ofentempo | 2 | 20.000 / 60.000 | Ofen, Schmelzofen und Räucherofen im Beacon-Gebiet arbeiten ×1,25 / ×1,5 schneller, das Lagerfeuer nicht. Die Brenndauer bleibt, ein Brennstoff schafft also mehr Items (Kohle 10 / 12 statt 8). Wirkt ab dem nächsten angezündeten Brennstoff |
 | `anvil_cap` | Meisterschmied | 1 | 50.000 | Amboss-Arbeiten kosten höchstens 39 Level, „Zu teuer!" entfällt |
-| `mending_aura` | Mending-Aura | 2 | 75.000 / 250.000 | Im Beacon-Gebiet wird jedes beschädigte Item im ganzen Inventar alle 10 Sekunden um 1 / 2 Haltbarkeit repariert, ohne Erfahrung. Grundpflege, kein Ersatz für Mending |
+| `mending_aura` | Mending-Aura | 2 | 75.000 / 250.000 | Im Beacon-Gebiet wird jedes Item im ganzen Inventar unter 25 % / 50 % Resthaltbarkeit alle 10 Sekunden um 1 / 2 Haltbarkeit repariert, höchstens bis zu dieser Schwelle, ohne Erfahrung. Schutz vor dem Zerbrechen, kein Ersatz für Mending |
 
 Technik in Kürze:
 
 - Endermann und Creeper hängen an `EntityMobGriefingEvent`, gefiltert auf genau diese beiden Mobs. Abgelehnte Creeper explodieren mit `BlockInteraction.KEEP`. Die Gamerule `mobGriefing` bleibt unberührt.
 - Das Ofentempo nutzt Vanillas datengetriebenen Garwert: Die Mod überschreibt `minecraft:cooking/speed_default` und multipliziert ihn mit dem Zahlenwert `dtp:server_upgrade` (Faktoren `1.0, 1.25, 1.5` in derselben Datei, per Datapack änderbar). Vanillas ×2 für Hochofen und Räucherofen bleibt erhalten. Mit `"local": true` prüft der Zahlenwert die Position des Ofens (Kontextparameter `origin`) gegen `BeaconLogic.inBeaconArea`; außerhalb gilt der erste Faktor.
-- Die Mending-Aura läuft alle 200 Ticks über alle Spieler, nie über Blöcke, und prüft ihre Position mit `BeaconLogic.inBeaconArea`. Contraband-Items repariert sie nicht ([Contraband](13-contraband.md)). Config: `beacon.mendingAuraRepair` (1), `beacon.mendingAuraRepair2` (2), jeweils Haltbarkeit je Takt. Eine volle Reparatur dauert mit Stufe I 4,3 h (Diamant, 1.561) bzw. 5,6 h (Netherit, 2.031), mit Stufe II die Hälfte.
+- Die Mending-Aura läuft alle 200 Ticks über alle Spieler, nie über Blöcke, und prüft ihre Position mit `BeaconLogic.inBeaconArea`. Contraband-Items repariert sie nicht ([Contraband](13-contraband.md)). Config: `beacon.mendingAuraRepair` (1), `beacon.mendingAuraRepair2` (2), jeweils Haltbarkeit je Takt, und `beacon.mendingAuraThreshold` (25), `beacon.mendingAuraThreshold2` (50), die Schwelle der Resthaltbarkeit in Prozent. Repariert wird nur darunter und nie darüber hinaus. Von 0 bis zur Schwelle dauert es auf beiden Stufen gleich lang: 65 min (Diamant, 1.561) bzw. 85 min (Netherit, 2.031). Stufe II repariert doppelt so schnell, füllt aber auch doppelt so weit auf.
 - Meisterschmied rechnet das Amboss-Ergebnis selbst nach (`AnvilCap`), weil Vanilla es ab 40 Level verwirft, bevor NeoForge eingreifen kann. Der Client rechnet mit und kennt die Stufe über `ServerUpgradeSync` (beim Einloggen und nach jedem Kauf). Der GameTest `anvil_cap` prüft den Nachbau gegen Vanilla.
 
 ### Reiter Markt

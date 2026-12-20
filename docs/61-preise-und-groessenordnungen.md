@@ -120,7 +120,7 @@ Nach diesen Regeln sind die Kosten in `upgrade/*.json` und `player_upgrade/*.jso
 1. **Server:** Etwa 60 % des Einkommens einer Kategorie gehen in Server-Upgrades. Das **Torziel** einer Kategorie (Contract-Stufe, Nether-Zugang) kostet 1–1,5 Sitzungen Gruppeneinkommen, Nebenziele 0,1–0,4 Sitzungen.
 2. **Contract-Stufe n kostet etwa einen durchschnittlichen Contract der Stufe n** — mit dem ersten Abschluss ist sie wieder eingespielt. Die Stufen kosten 1.000 / 12.000 / 40.000 / 100.000.
 3. **Persönlich:** Etwa 40 % des Einkommens, geteilt durch die Spieler. Das erste persönliche Upgrade ist in Kategorie 2 nach etwa einer halben Sitzung erreichbar. Spieler spezialisieren sich und kaufen nicht alles.
-4. **Mehr Angebot als Budget.** In Kategorie 3 und 4 gibt es mehr Angebote, als das Einkommen deckt — man muss wählen. Was über Kategorie 4 hinausgeht (Grenzstufe 11, Effektslot 3, Mending-Aura II, Double Bobbers, die oberen Markt-Upgrades), ist bewusst Endspiel-Ziel.
+4. **Mehr Angebot als Budget.** In Kategorie 3 und 4 gibt es mehr Angebote, als das Einkommen deckt — man muss wählen. Was über Kategorie 4 hinausgeht (Grenze aufheben, Effektslot 3, Mending-Aura II, Double Bobbers, die oberen Markt-Upgrades), ist bewusst Endspiel-Ziel.
 5. **Produktion teurer als Komfort.** Upgrades, die die Einnahmen erhöhen, steigen steiler von Stufe zu Stufe ([Balancing](62-balancing.md)). Innerhalb eines Bereichs ist der direkte Hebel auf wertvolle Ware teurer: Lure und Looting kosten weniger als Fortune und Luck of the Sea, weil Fortune wertvolle Erze vervielfacht und Luck die Schatzfänge hebt.
 
 Einordnung der Torziele:
@@ -131,7 +131,7 @@ Einordnung der Torziele:
 | Nether-Zugang | 60.000 | Übergang 2 → 3 |
 | Effektslot 1 / 2 / 3 | 10.000 / 50.000 / 150.000 | 2 / 3 / Endspiel |
 | Grenze Stufe 1–10 | 2.000 … 125.000, zusammen 400.000 | 1 bis 4 |
-| Grenze Stufe 11 (aufheben) | 500.000 | Endspiel |
+| Grenze aufheben | 500.000 | Endspiel |
 
 Die Summe der Grenzstufen 1–10 ist gut ein Drittel des Gruppeneinkommens bis zum Ende von Kategorie 4.
 

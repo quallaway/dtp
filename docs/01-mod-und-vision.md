@@ -86,11 +86,11 @@ Stufen werden **exponentiell teurer**. So reicht die Progression über Monate re
 
 Ein Upgrade, das die Einnahmen erhöht, finanziert seine Nachfolger. Diese **Rückkopplung** ist das einzige Problem, das den Mod strukturell zerstören kann. Produktions-Upgrades sind deshalb deutlich teurer als Komfort-Upgrades gleicher Wirkung, und der Markt bremst zusätzlich: Mehr Ware drückt den Preis ([Balancing](62-balancing.md)).
 
-### Kein Endgame: Grenzstufe 11 als Abschluss
+### Kein Endgame: Grenze aufheben als Abschluss
 
 Die Welt darf ein Ende haben, und alle Upgrades dürfen gekauft werden. Es gibt kein Prestige und keine künstlichen Dehnungsmechaniken. Prestige wäre mathematisch immer die beste Strategie, stammt aus Idle-Games und passt nicht zu einer Welt, in der die Spieler gebaut haben.
 
-Die Kurve zielt auf 150–300 Spielstunden. Die letzten Upgrades sollen sich wie ein Abschluss anfühlen. Das Finale ist **Grenzstufe 11**: Sie entfernt die World-Border vollständig, danach steht die Welt offen ([Territorium](20-territorium-und-serverweite-effekte.md)).
+Die Kurve zielt auf 150–300 Spielstunden. Die letzten Upgrades sollen sich wie ein Abschluss anfühlen. Das Finale ist **Grenze aufheben** (nach Grenzstufe 10): Es entfernt die World-Border vollständig, danach steht die Welt offen ([Territorium](20-territorium-und-serverweite-effekte.md)).
 
 ---
 

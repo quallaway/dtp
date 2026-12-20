@@ -1,6 +1,6 @@
 # Markt
 
-> Taler, Einzahlkiste, Marktstand, Trade-Chest, Marktwaage und die Handelsliste. Wie sich Preise bilden, steht in [Marktdruck](11-marktdruck.md).
+> Taler, Einzahlkiste, Marktstand, Trade-Chest, Marktgleis, Marktweiche, Marktwaage und die Handelsliste. Wie sich Preise bilden, steht in [Marktdruck](11-marktdruck.md).
 
 ---
 
@@ -38,7 +38,7 @@ Je neun Einheiten einer Stufe ergeben eine der nächsten, über drei Metalle in 
 | Goldbeutel | `dtp:gold_pouch` | 4.782.969 | 306 Mio. |
 | Goldsack | `dtp:gold_sack` | 43.046.721 | 2,75 Mrd. |
 
-Die feine Leiter erlaubt **große Basiswerte**: Eine Karotte darf mehrere Taler wert sein, ohne dass Preisschritte in Rundung verschwinden. Ein Silbertaler ist 729 und nicht 9 Kupfertaler wert — die Oberfläche weist Beträge deshalb immer in Talern aus.
+Die feine Leiter erlaubt **große Basiswerte**: Eine Karotte darf mehrere Taler wert sein, ohne dass Preisschritte in Rundung verschwinden. Ein Silbertaler ist 729 und nicht 9 Kupfertaler wert — die Oberfläche weist Beträge deshalb immer in Talern aus. Auch der **Tooltip** jedes Talers, Beutels und Sacks zeigt den Wert in Talern, und zwar den des ganzen Stapels: 14 Kupfertaler zeigen „Wert: 14 Taler“, drei Silberbeutel „Wert: 19.683 Taler (je 6.561)“.
 
 ### Auszahlung in kleinstmöglicher Stückzahl
 
@@ -104,11 +104,16 @@ Eine **steigende Redstone-Flanke** an der Kiste ordnet ebenfalls, einmal je Flan
 
 ```
 Farm → Hopper → Trade-Chest → (Verkauf am Marktstand) → Einzahlkiste → Upgrades
+Farm → Hopper → Kistenlore → Marktgleis → (Verkauf am Marktstand) → Einzahlkiste → Upgrades
 ```
 
 Der **Marktstand** (`dtp:market_stand`) ist die Handelsstation: ein Block, **kein NPC**. Ein Händler, der behütet werden muss, sterben oder despawnen kann, erzeugt Ärger ohne Gegenwert. Der Marktstand hat kein Inventar.
 
 Die **Trade-Chest** (`dtp:trade_chest`) ist sein Warenlager: Items hineinlegen oder per Hopper fördern. Sie verkauft nicht selbst. Der Marktstand liest alle Trade-Chests im Radius `market.tradeChestRadius` (Standard 2 Blöcke, 1–32).
+
+Eine vanilla **Kistenlore auf einem [Marktgleis](#marktgleis)** in diesem Radius zählt genauso. Trade-Chests, fremde Lager und Loren bilden zusammen das **Lager** des Marktstands, nächstes zuerst; eine Lore zählt mit der Position ihres Gleises.
+
+Trade-Chest und Einzahlkiste bieten zusätzlich die NeoForge-Item-Capability (`Capabilities.Item.BLOCK`) an: Rohre und Trichter anderer Mods (Create, Mekanism, Pipez …) beliefern sie wie eine Vanilla-Kiste. Die Einzahlkiste nimmt dabei weiter nur Taler an.
 
 Mit Sophisticated Backpacks zählt auch ein **platzierter Rucksack** mit Trade-Chest- oder Einzahlkisten-Upgrade als die jeweilige Kiste ([Kompatibilität](70-technischer-rahmen.md#kompatibilität)).
 
@@ -117,14 +122,60 @@ Mit Sophisticated Backpacks zählt auch ein **platzierter Rucksack** mit Trade-C
 | Weg | Wirkung |
 |---|---|
 | Aus der Hand | „1 verkaufen", „Stapel", „Alle" (alle gleichen Items im Inventar). Ist die Hand danach leer, rückt der nächste Stapel **desselben** Items aus dem Inventar nach — „Stapel" lässt sich so wiederholt klicken, andere Items rücken nie nach |
-| Aus dem Lager | Die Ware der Trade-Chests erscheint als Liste mit Menge und Erlös; verkauft wird je Ware oder alles auf einmal |
-| Per Redstone | Eine steigende Flanke am Marktstand verkauft **einen Stapel** — den ersten verkaufbaren aus der nächstgelegenen Trade-Chest |
+| Aus dem Lager | Die Ware aus Trade-Chests und Loren auf Marktgleis erscheint als Liste mit Menge und Erlös; verkauft wird je Ware oder alles auf einmal |
+| Per Redstone | Eine steigende Flanke am Marktstand verkauft **einen Stapel** — den ersten verkaufbaren aus dem nächstgelegenen Lager (Trade-Chest oder Lore) |
 
 Der Erlös geht in die Einzahlkisten in Reichweite des Marktstands. Findet er dort keinen Platz, geht er ins Inventar des Spielers; beim Redstone-Verkauf fällt er am Marktstand heraus.
 
 Verkaufen ist immer ein **ausgelöster Vorgang**, kein stiller Dauerverkauf. Niemand ruiniert versehentlich seine eigenen Preise, und Automatisierung bleibt möglich, ohne sich zu verselbständigen. Eine Oberfläche mit Filterlisten und Preisschwellen an der Trade-Chest gibt es bewusst nicht: Eine Anlage würde damit jede Ware vollautomatisch zum besten Zeitpunkt verkaufen. Die Marktbremse lebt davon, dass Verkaufen eine Entscheidung bleibt. Den gezielten Weg bietet die [Marktwaage](#marktwaage).
 
 Die Trade-Chest ist zugleich das Lager für Contract-Lieferungen am Bulletin-Board ([Contracts](12-contracts.md)). Verkauft wird nur am Marktstand, geliefert nur am Bulletin-Board — so ist nie unklar, was mit eingelegter Ware passiert.
+
+Der Kopf der Lagerliste nennt, woraus das Lager besteht („Lager aus 2 Trade-Chests“, mit Loren „… und 1 Loren“). Die Warnung „Kein Lager in Reichweite“ erscheint an Marktstand und Bulletin-Board nur, wenn weder eine Trade-Chest noch eine Lore auf Marktgleis in Reichweite ist.
+
+### Marktgleis
+
+Das **Marktgleis** (`dtp:market_rail`) ist ein Bahnhof für Kistenloren. Eine vanilla Kistenlore, die auf einem Marktgleis im Radius `market.tradeChestRadius` des Marktstands steht, zählt wie eine Trade-Chest: Ihre Ware erscheint in der Lagerliste, „alles verkaufen“, Redstone-Verkauf und Contract-Lieferung lesen sie. **Loren auf anderen Schienen zählen nie** — eine geparkte Lore wird nicht versehentlich verkauft.
+
+Das Gleis fährt wie eine Antriebsschiene (Unterklasse von `PoweredRailBlock`):
+
+| Zustand | Wirkung |
+|---|---|
+| Unbestromt, Lore mit Inhalt | Bremst die Lore bis zum Stillstand — sie fährt ein und wartet, bis sie leer ist |
+| Unbestromt, Lore leer | Bremst die Lore, hält sie 0,5 s und schickt sie in Pfeilrichtung weiter — wie an der [Marktweiche](#marktweiche). Gilt auch für Loren, die keine Kistenloren sind |
+| Bestromt (Hebel, Knopf, benachbarte Antriebsschiene) | Schiebt die Lore weiter — eine stehende Lore fährt in Pfeilrichtung los, eine rollende fährt durch |
+| Lore leer verkauft | Wird eine Lore durch Verkauf oder Contract-Lieferung leer, bestromt sich das Gleis für 5 Ticks selbst und schickt sie sofort in Pfeilrichtung los. Bleibt Unverkäufliches liegen, bleibt die Lore stehen |
+
+**Abfahrtsrichtung.** Ein goldener Pfeil auf dem Gleis zeigt, wohin eine stehende Lore abfährt — matt ohne Strom, hell mit Strom. Beim Setzen zeigt er in Blickrichtung des Spielers (legt sich das Gleis quer dazu, nach Norden bzw. Osten). Umdrehen heißt wie in vanilla: abbauen und neu setzen. Anders als an der Antriebsschiene braucht es keinen Prellbock und kein Gefälle: Bekommt das Gleis Strom, stupst es jede stehende Lore in Pfeilrichtung an, danach beschleunigt es sie wie eine Antriebsschiene. Für einen Kopfbahnhof im Pendelbetrieb zeigt der Pfeil zurück zur Farm, für einen Durchgangsbahnhof in Fahrtrichtung. Die Selbstbestromung gibt keinen Strom an benachbarte Antriebsschienen weiter.
+
+Das Gleis zeigt das Schienenbett der vanilla Schiene (Schwellen und Eisen aus `minecraft:block/rail`, auch mit Resourcepacks), darüber den Pfeil. Das Gleis steht im Tag `#minecraft:rails`, sonst fährt keine Lore darauf.
+
+**Rezept:** 6 Eisenbarren, 1 Trade-Chest und 1 Redstone ergeben 6 Marktgleise.
+
+**Einordnung.** Das Marktgleis bringt **keinen Preis- oder Lohnvorteil** und dezentrale Marktstände keinen Malus — beide Wege bleiben wirtschaftlich gleichwertig. Der Mehrwert ist Verwaltung: ein Entscheidungsort für die Ware aller Farmen und ein Pendelbetrieb Farm → Markt → Farm. Beladen und Fahren lassen sich automatisieren; das Verkaufen bleibt wie bei der Trade-Chest ein ausgelöster Vorgang.
+
+### Marktweiche
+
+Die **Marktweiche** (`dtp:market_switch`) sortiert Kistenloren nach ihrer Ware. Sie bildet ein Paar mit einer **angrenzenden [Marktwaage](#marktwaage)**: Das Item auf der Waage ist der Filter. Eine neue Filteroberfläche gibt es nicht.
+
+| Teil | Festlegung |
+|---|---|
+| Pfeil | Beim Setzen in Blickrichtung des Spielers. Er zeigt geradeaus; hinten ist die **Einfahrt**. Umdrehen: abbauen und neu setzen |
+| Abzweig | Auf der Seite **gegenüber der Marktwaage** (Waage links oder rechts vom Pfeil). Ohne Waage oder mit Waagen auf beiden Seiten gibt es keinen Abzweig |
+| Filter | Die Lore biegt ab, wenn **irgendwo in ihr** das Item der Waage liegt; gemischte Ladung ist erlaubt. Leere Loren und andere Loren als Kistenloren erfüllen keinen Filter |
+
+Jede Lore **hält an der Weiche kurz an** (0,5 s), dann schickt die Weiche sie mit eigenem Antrieb weiter, wie das Marktgleis mit einem Anstupser. So kommt jede Lore mit derselben Geschwindigkeit an der nächsten Weiche an, egal wie schnell sie eintraf; ein Sortierer hängt nicht von der Fahrgeschwindigkeit ab.
+
+| Lore kommt … | fährt weiter |
+|---|---|
+| von der Einfahrt, Filter-Item an Bord | in den Abzweig |
+| von der Einfahrt, ohne Filter-Item | geradeaus in Pfeilrichtung |
+| aus dem Abzweig | zur Einfahrt (Zusammenführung) |
+| von vorn, gegen den Pfeil | geradeaus zur Einfahrt |
+
+Mehrere Weichen hintereinander sortieren mehrere Waren: Was keine Weiche nimmt, fährt am Ende geradeaus weiter, etwa zurück zu den Farmen. Die Weiche reagiert nicht auf Redstone und gibt keinen Strom an benachbarte Antriebsschienen weiter. Sie liegt nur flach, nicht an Steigungen.
+
+**Rezept:** Marktgleis, Schiene und Comparator (formlos) ergeben eine Marktweiche.
 
 ### Preisanzeige
 
@@ -264,7 +315,7 @@ Manche Items sind in Beschaffung und Wert so ähnlich, dass jedes einen eigenen 
 | `dtp:pottery_sherd` | 23 Töpferscherben |
 | `dtp:armor_trim` | 18 Rüstungsbesatz-Vorlagen und die Netherit-Vorlage — alle mit Diamanten kopierbar |
 | `dtp:farmable_music_disc` | 14 Schallplatten aus Mob-Farmen (Creeper durch Skelett, Tears, Lava Chicken) |
-| `dtp:structure_music_disc` | 7 Schallplatten nur aus Strukturen |
+| `dtp:structure_music_disc` | 8 Schallplatten nur aus Strukturen (darunter Bounce aus Mineschacht-Kisten in Schwefelhöhlen) |
 
 ### Items mit Komponenten
 
@@ -276,16 +327,30 @@ Genutzt wird das für das **Böse Banner**: ein weißes Banner mit festem `item_
 
 ### Händlerware
 
-Alles, was ein Vanilla-Händler herausgibt, trägt die Komponente `dtp:merchant_goods`; der Tooltip zeigt eine graue Zeile **„Händlerware“**. Händlerware ist **unverkäuflich**, zählt für **keinen Contract** (auf keiner Stufe) und geht nicht in den [Recycler](19-recycler.md). So bleibt der DTP-Markt vom Dorfbewohner-Markt getrennt: Was ein Dorfbewohner verkauft, ist im Extremfall gratis und unbegrenzt ([Dorfbewohnerhandel](60-handelsliste-bewertung.md#dorfbewohnerhandel)), und darf deshalb weder Taler noch Contract-Lohn bringen.
+Was ein Vanilla-Händler herausgibt **und im Tag `#dtp:merchant_goods` steht**, trägt die Komponente `dtp:merchant_goods`; der Tooltip zeigt eine graue Zeile **„Händlerware“**. Händlerware ist **unverkäuflich**, zählt für **keinen Contract** (auf keiner Stufe) und geht nicht in den [Recycler](19-recycler.md). So bleibt der DTP-Markt vom Dorfbewohner-Markt getrennt: Was ein Dorfbewohner verkauft, ist im Extremfall gratis und unbegrenzt ([Dorfbewohnerhandel](60-handelsliste-bewertung.md#dorfbewohnerhandel)), und darf deshalb weder Taler noch Contract-Lohn bringen.
 
 | Quelle | Markiert |
 |---|---|
-| Dorfbewohner und fahrender Händler | Die Ergebnisse aller Angebote, beim Öffnen des Handelsfensters — auch alte, gespeicherte Angebote und Handel anderer Mods. Angebote aus einem Stufenaufstieg werden nach dem Handel markiert |
-| Geschenke an den Helden des Dorfes | Alles (Loot-Modifier `dtp:merchant_goods`, Tabellen unter `minecraft:gameplay/hero_of_the_village/`) |
+| Dorfbewohner und fahrender Händler | Die Ergebnisse der Angebote aus dem Tag, beim Öffnen des Handelsfensters — auch alte, gespeicherte Angebote und Handel anderer Mods. Angebote aus einem Stufenaufstieg werden nach dem Handel markiert |
+| Geschenke an den Helden des Dorfes | Was im Tag steht (Loot-Modifier `dtp:merchant_goods`, Tabellen unter `minecraft:gameplay/hero_of_the_village/`) |
 | Schwarzmarkt | Nie: Er gehört zur DTP-Wirtschaft und wird in Talern bezahlt |
-| Smaragde | Nie, ebenso alles im Tag `#dtp:merchant_goods_exempt` |
 
-Markierte Stapel stapeln sich nicht mit selbst hergestellten. Schmiede- und Umwandlungsrezepte (Netherit-Aufwertung, Besätze, Färben) übernehmen die Komponenten des Grund-Items, die Markierung bleibt also erhalten. **Weitergegeben** wird sie beim Kombinieren: Im Amboss ist das Ergebnis Händlerware, sobald das linke *oder* das rechte Item markiert ist (ein Villager-Buch auf einer selbst gebauten Angel wäscht also nicht), ebenso bei der Reparatur zweier Items im Crafting-Grid. Im Schleifstein muss die Händlerware oben liegen; liegt sie nur unten, gibt es kein Ergebnis. **Verloren** geht sie beim Platzieren und Abbauen und beim Craften aus markierten Zutaten. Deshalb gilt für Handelsliste und Contract-Pool: kein Block, den ein Dorfbewohner-Beruf verkauft und der sich selbst wieder abbauen lässt, und kein Rezept mit einer Zutat, die ein Beruf verkauft. Der GameTest `merchant_goods_pool` prüft das. Bewusst hingenommen sind Wolle (Schäfer) und Redstone (Geistlicher): Jeder Block muss einzeln von Hand gelegt werden, bepreist werden beide weiter nach D1/D2.
+**Markiert wird nur, was der Wirtschaft schadet** — Waren, die Markt oder Contracts sonst billig fluten würden:
+
+| Gruppe | Items im Tag `#dtp:merchant_goods` |
+|---|---|
+| Werkzeuge und Waffen | Spitzhacken, Äxte, Schaufeln, Hacken, Schwerter, Speere (Vanilla-Tags) |
+| Rüstung | alle Helme, Brustpanzer, Hosen, Stiefel (Vanilla-Tags `head_armor` … `foot_armor`) |
+| Verzauberbares | Verzaubertes Buch, Angel, Bogen |
+| Contract-Nahrung | Kaninchenragout, Kürbiskuchen, Kuchen (platzierbar, aber nicht abbaubar), Goldene Karotte, Brot, Apfel, Keks |
+| Rohstoffe | Redstone, Lapislazuli, Enderperle |
+| Fahrender Händler | Nautilusschale |
+
+**Unmarkiert** bleiben Farben, Setzlinge, Stämme, Smaragde, alle übrigen Waren des fahrenden Händlers (Schwarzpulver, Schleimbälle … — die Mengen sind zu klein, um zu stören), alle Blöcke, die sich setzen und wieder abbauen lassen (Wolle, Glas, Bücherregal, Terrakotta, Glowstone …; die Markierung ginge dabei ohnehin verloren) und Waren ohne Markt- oder Contract-Bezug (Pfeile, Karten, Sattel, Schild …). Sie stapeln normal mit selbst hergestellten.
+
+**Altbestand:** Bis v6 war jede Händlerware markiert. Alte Markierungen außerhalb des Tags fallen beim Öffnen des Handelsfensters und beim Einloggen (Inventar und Endertruhe) weg — außer an beschädigbaren Items, die die Markierung durch Kombinieren geerbt haben können. Markierte Altstapel in Kisten bleiben, bis sie im Inventar eines Spielers beim nächsten Einloggen liegen.
+
+Markierte Stapel stapeln sich nicht mit selbst hergestellten. Schmiede- und Umwandlungsrezepte (Netherit-Aufwertung, Besätze, Färben) übernehmen die Komponenten des Grund-Items, die Markierung bleibt also erhalten. **Weitergegeben** wird sie beim Kombinieren, auch an Items außerhalb des Tags: Im Amboss ist das Ergebnis Händlerware, sobald das linke *oder* das rechte Item markiert ist (ein Villager-Buch auf einer selbst gebauten Angel oder einem Dreizack wäscht also nicht), ebenso bei der Reparatur zweier Items im Crafting-Grid. Im Schleifstein muss die Händlerware oben liegen; liegt sie nur unten, gibt es kein Ergebnis. **Verloren** geht sie beim Platzieren und Abbauen und beim Craften aus markierten Zutaten. Deshalb gilt für Handelsliste und Contract-Pool: kein Block aus dem Tag, den ein Dorfbewohner-Beruf verkauft und der sich selbst wieder abbauen lässt, und kein Rezept mit einer Zutat aus dem Tag, die ein Beruf verkauft. Der GameTest `merchant_goods_pool` prüft das. Bewusst hingenommen ist Redstone (Geistlicher): Jedes Stück muss einzeln gelegt werden, bepreist wird es weiter nach D1/D2.
 
 ---
 

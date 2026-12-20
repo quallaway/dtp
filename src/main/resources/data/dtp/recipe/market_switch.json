@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "dtp:market_rail",
+    "minecraft:rail",
+    "minecraft:comparator"
+  ],
+  "result": {
+    "id": "dtp:market_switch"
+  }
+}

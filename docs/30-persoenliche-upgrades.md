@@ -95,19 +95,33 @@ Passive Upgrades wirken, sobald sie gekauft sind, überall und ohne Slot. Preise
 
 Maximale Gesundheit kostet insgesamt 283.325 Taler. Gesundheit ist ein permanenter Attribut-Modifier (`max_health`). Schwimmtempo ist ein transienter Modifier auf NeoForge `swim_speed`, den ein Server-Tick nur in der Schwimmhaltung (Sprint-Schwimmen) setzt; am Grund gehen bleibt Vanilla-Tempo. Vanilla multipliziert `swim_speed` nach Depth Strider, beide Boni wirken also multiplikativ.
 
+**Delfinsgnade und Steuerung:** Mit Delfinsgnade, Wasserläufer III und Schwimmtempo III wird Schwimmen sehr schnell und schwer zu steuern. Ursache ist die Delfinsgnade (Vanilla): Sie setzt die Wasserbremse auf 0,96, die Geschwindigkeit klingt also nur um 4 % je Tick ab, egal wie stark der Antrieb ist. Wasserläufer und Schwimmtempo heben nur die Endgeschwindigkeit. Gerechnete Höchstwerte beim Sprint-Schwimmen, nicht im Spiel gemessen:
+
+| Fall | Blöcke/Tick |
+|---|---|
+| Vanilla | 0,20 |
+| Schwimmtempo III | 0,29 |
+| Wasserläufer III | 0,27 |
+| Wasserläufer III + Schwimmtempo III | 0,39 |
+| Delfinsgnade | 0,50 |
+| Delfinsgnade + Wasserläufer III | 1,9 |
+| Delfinsgnade + Wasserläufer III + Schwimmtempo III | 2,7 |
+
+Die Bremse selbst ließe sich nur per Mixin ändern. Entscheidung (v6): so lassen, es ist Vanilla-Verhalten.
+
 ### Ausrüstung
 
 | ID | Name | Stufen | Preise | Wirkung je Stufe |
 |---|---|---|---|---|
 | `efficiency_bonus` | Effizienz | 3 | 10.000 / 40.000 / 120.000 | +10 / +20 / +30 % Abbautempo, mit jedem Werkzeug |
 | `unbreaking_bonus` | Haltbarkeit | 2 | 10.000 / 40.000 | +1 / +2 Unbreaking auf getragene Rüstung und Werkzeuge in der Hand |
-| `protection_bonus` | Schutz | 1 | 20.000 | +1 Protection auf jedes getragene Rüstungsteil |
+| `protection_bonus` | Schutz | 1 | 60.000 | +1 Protection auf Brustpanzer und Hose |
 | `fortune_bonus` | Glück+ | 2 | 15.000 / 75.000 | +1 / +2 Fortune auf Werkzeuge in der Hand |
 | `looting_bonus` | Plünderung+ | 2 | 8.000 / 60.000 | +1 / +2 Looting auf Schwert oder Speer in der Haupthand |
 | `lure_bonus` | Köder+ | 2 | 8.000 / 60.000 | +1 / +2 Lure auf die Angel |
 | `luck_of_the_sea_bonus` | Glück des Meeres+ | 2 | 15.000 / 75.000 | +1 / +2 Luck of the Sea auf die Angel |
-| `tree_felling` | Baumfällen | 4 | 3.000 / 15.000 / 60.000 / 100.000 | Bis zu 8 / 16 / 32 / 64 Stämme, direkt ins Inventar; danach 5 s +1 Block Aufsammelradius (`params` `pickup_seconds` 5, `pickup_range` 1) |
-| `vein_mining` | Vein Mining | 2 | 6.000 / 20.000 | Bis zu 8 / 16 Erzblöcke, direkt ins Inventar |
+| `tree_felling` | Baumfällen | 4 | 3.000 / 15.000 / 60.000 / 100.000 | Bis zu 8 / 16 / 32 / 64 Stämme, vor die Füße des Spielers; danach 5 s Magnet mit +1 Block Reichweite (`params` `pickup_seconds` 5, `pickup_range` 1) |
+| `vein_mining` | Vein Mining | 2 | 6.000 / 20.000 | Bis zu 8 / 16 Erzblöcke, Drops vor die Füße |
 | `fishing_treasure` | Angelschatz | 2 | 40.000 / 120.000 | 4 / 8 % Chance je Fang auf einen Strukturfund |
 | `double_bobbers` | Doppelschwimmer | 1 | 150.000 | Jeder Angelwurf bringt 2 Items |
 
@@ -137,29 +151,29 @@ Gerechnet mit den Formeln aus Minecraft 26.3 (`enchantment/*.json`, Block-Loot-T
 
 Netherit (2.031) mit Unbreaking III: 8.124 → 12.186. Elytra (432 s, zählt nicht als Rüstung): Unbreaking III ≈ 29 min Flug, +2 ≈ 43 min. Diamant-Brustplatte mit Unbreaking III: 754 → 792 Treffer (+5 %), praktisch wirkungslos.
 
-*Verhältnis zu Mending.* Die [Mending-Aura](20-territorium-und-serverweite-effekte.md) repariert im ganzen Beacon-Gebiet 1 (Stufe II: 2) Haltbarkeit alle 10 Sekunden, mit Unbreaking III also 0,4 (0,8) Nutzungen pro Sekunde — weit weniger, als man abbaut (Diamant Efficiency V auf Stein: bis ~2,9 Blöcke/s). Sie füllt nebenbei auf, eine volle Reparatur dauert mit Stufe I 4,3 h (Diamant) bzw. 5,6 h (Netherit), und ersetzt Mending nicht. Das Upgrade verlängert die Zeit zwischen zwei Reparaturen. Dort bleibt Mending überlegen: Ein Werkzeug mit Unbreaking III braucht 1 EP je 8 Blöcke und hält mit EP-Nachschub unbegrenzt. Bis 4.3 gab es eine dritte Stufe (+75 %); sie wurde gestrichen, damit Mending fern der Basis nicht überflüssig wird.
+*Verhältnis zu Mending.* Die [Mending-Aura](20-territorium-und-serverweite-effekte.md) repariert im ganzen Beacon-Gebiet nur Items unter 25 % (Stufe II: 50 %) Resthaltbarkeit, 1 (2) Haltbarkeit alle 10 Sekunden und nie über die Schwelle. Mit Unbreaking III sind das 0,4 (0,8) Nutzungen pro Sekunde — weit weniger, als man abbaut (Diamant Efficiency V auf Stein: bis ~2,9 Blöcke/s). Sie bewahrt vor dem Zerbrechen und ersetzt Mending nicht. Das Upgrade verlängert die Zeit zwischen zwei Reparaturen. Dort bleibt Mending überlegen: Ein Werkzeug mit Unbreaking III braucht 1 EP je 8 Blöcke und hält mit EP-Nachschub unbegrenzt. Bis 4.3 gab es eine dritte Stufe (+75 %); sie wurde gestrichen, damit Mending fern der Basis nicht überflüssig wird.
 
-**Schutz.** Protection gibt 1 Verzauberungsschutzpunkt je Stufe und Teil, gedeckelt bei 20 Punkten = 80 % (`CombatRules`). Das Upgrade zählt für jedes getragene Teil, also +4 Punkte (16 %) für ein volles Set:
+**Schutz.** Protection gibt 1 Verzauberungsschutzpunkt je Stufe und Teil, gedeckelt bei 20 Punkten = 80 % (`CombatRules`). Das Upgrade zählt nur für Brustpanzer und Hose (`PlayerUpgradeEffects.PROTECTION_SLOTS`), also +2 Punkte (8 %) für ein volles Set. Eine Elytra im Brustslot trägt kein Protection und bekommt nichts:
 
 | Set | ohne Upgrade | mit Upgrade |
 |---|---|---|
-| ohne Verzauberung | 0 % | 16 % |
-| Protection II | 32 % | 48 % |
-| Protection III | 48 % | 64 % |
-| Protection IV | 64 % | **80 % (Deckel)** |
+| ohne Verzauberung | 0 % | 8 % |
+| Protection II | 32 % | 40 % |
+| Protection III | 48 % | 56 % |
+| Protection IV | 64 % | 72 % |
 
-Bis 4.3 gab es eine zweite Stufe. Mit Protection IV verschenkte sie alles, sie half nur schwächerer Rüstung.
+Bis 4.3 gab es eine zweite Stufe. Mit Protection IV verschenkte sie alles, sie half nur schwächerer Rüstung. Bis Dezember 2026 zählte das Upgrade auf jedem Teil (+4 Punkte) und kostete 20.000; ein IV-Set erreichte damit den Deckel von 80 %, zusammen mit Maximale Gesundheit war man praktisch unverwundbar.
 
 Resistenz wird **vor** dem Verzauberungsschutz abgezogen, beide multiplizieren sich. Mehrere Resistenz-Effekte addieren sich nicht, es gilt der stärkste. Übrig bleibt (nach Rüstungspunkten):
 
 | | Protection IV | Protection IV + Upgrade |
 |---|---|---|
-| ohne Resistenz | 36 % (2,8× effektive Gesundheit) | 20 % (5×) |
-| Beacon-Effekt Resistenz I | 28,8 % | 16 % (6,25×) |
-| Schutzschild 1 (Resistenz II) | 21,6 % | 12 % (8,3×) |
-| Schutzschild 2 (Resistenz IV) | 7,2 % | 4 % (25×, 15 s alle 60 s) |
+| ohne Resistenz | 36 % (2,8× effektive Gesundheit) | 28 % (3,6×) |
+| Beacon-Effekt Resistenz I | 28,8 % | 22,4 % (4,5×) |
+| Schutzschild 1 (Resistenz II) | 21,6 % | 16,8 % (6×) |
+| Schutzschild 2 (Resistenz IV) | 7,2 % | 5,6 % (18×, 15 s alle 60 s) |
 
-Mit +10 Herzen aus Maximale Gesundheit hat ein Spieler im Gebiet etwa 4,5-mal so viel effektive Gesundheit wie mit Vanilla-Endgame-Rüstung.
+Mit +10 Herzen aus Maximale Gesundheit hat ein Spieler im Gebiet etwa 3,2-mal so viel effektive Gesundheit wie mit Vanilla-Endgame-Rüstung (vorher 4,5-mal).
 
 **Effizienz.** Abgebaut wird in ganzen Ticks: ⌈30 · Härte / Tempo⌉ und danach 5 Ticks Pause; beim Sofortabbau (Tempo > 30 · Härte) entfällt die Pause. Ticks je Block mit +0 / 10 / 20 / 30 %:
 
@@ -185,7 +199,9 @@ Mit Endgame-Werkzeug bringt das Upgrade wenig. Der Sprung ist der Sofortabbau vo
 
 Die Erze sind nicht gedeckelt, gebremst wird über die Marktsättigung (Diamant `h` 20, übrige Erze `h` 100). Glück+ liegt damit auf der Höhe von Glück des Meeres+.
 
-**Baumfällen und Vein Mining** wirken nur **beim Schleichen**: Baumfällen mit einer Axt an Stämmen (`#logs`), Vein Mining mit einer Spitzhacke an Erzen (`#c:ores`). Gesucht wird nur derselbe Block wie der abgebaute, über alle 26 Nachbarn, nächste zuerst: Ein Eichenstamm nimmt keine Birke mit, Erz keine Deepslate-Variante. Jeder Block läuft über den normalen Abbau des Spielers, Drops, Fortune-Bonus, Haltbarkeit und Schutz-Mods greifen also wie beim Einzelabbau. Kann das Werkzeug den Block nicht ernten, gibt es keine Kette. Zerbricht es, endet sie. Die Drops aller Blöcke der Kette, auch des selbst abgebauten Startblocks, landen direkt im Inventar; was nicht passt, fällt um den Spieler zu Boden statt an der Abbaustelle. Erfahrung erscheint am Spieler, Mending nimmt sie wie gewohnt auf. Hat Baumfällen mindestens einen weiteren Stamm gefällt, sammelt der Spieler danach 5 s lang in einem um 1 Block größeren Radius auf, damit er Setzlinge, Stöcke und Äpfel aus dem Laubzerfall leichter einsammelt (die Zerfallsgeschwindigkeit regelt auf dem Server die Mod „Faster Leaf Decay“). Umgesetzt ohne Attribut: `PickupBoost` berührt im Spieler-Tick die Items im erweiterten Bereich per `ItemEntity.playerTouch`, Aufsammelverzögerung und Pickup-Event greifen wie bei Vanilla. GameTest `chain_inventory`.
+**Baumfällen und Vein Mining** wirken nur **beim Schleichen**: Baumfällen mit einer Axt an Stämmen (`#logs`), Vein Mining mit einer Spitzhacke an Erzen (`#c:ores`). Gesucht wird nur derselbe Block wie der abgebaute, über alle 26 Nachbarn, nächste zuerst: Ein Eichenstamm nimmt keine Birke mit, Erz keine Deepslate-Variante. Jeder Block läuft über den normalen Abbau des Spielers, Drops, Fortune-Bonus, Haltbarkeit und Schutz-Mods greifen also wie beim Einzelabbau. Kann das Werkzeug den Block nicht ernten, gibt es keine Kette. Zerbricht es, endet sie. Die Drops aller Blöcke der Kette, auch des selbst abgebauten Startblocks, landen beim Spieler statt an der Abbaustelle: Sie erscheinen als Items an seinen Füßen, ohne Aufsammelverzögerung, und werden im nächsten Tick ganz normal aufgehoben (`ItemMagnet.deliver`); was nicht passt, bleibt dort liegen. Weil das Aufheben über Vanilla läuft, greifen Pickup-Event und damit Filter-, Pickup- und Void-Upgrades anderer Mods (etwa Sophisticated Backpacks). Das gilt auch für Erze, die nur schräg an der Ader hängen und ringsum in Stein liegen: Ihre Drops entstehen ebenfalls am Spieler, nicht im eingeschlossenen Hohlraum. Erfahrung erscheint am Spieler, Mending nimmt sie wie gewohnt auf. Hat Baumfällen mindestens einen weiteren Stamm gefällt, zieht danach 5 s lang ein **Magnet** Items aus einem um 1 Block größeren Radius sichtbar zum Spieler (0,35 Blöcke je Tick), damit er Setzlinge, Stöcke und Äpfel aus dem Laubzerfall leichter einsammelt (die Zerfallsgeschwindigkeit regelt auf dem Server die Mod „Faster Leaf Decay“). Aufgehoben wird bei Kontakt wie bei Vanilla. GameTest `chain_inventory`.
+
+**Warum nicht direkt ins Inventar?** Direkt eingefügte Drops werden nie zu Items in der Welt; das Pickup-Event feuert nicht, und Rucksack-Filter sehen sie nie. Auch das Magnet-Upgrade von Sophisticated Backpacks (Reichweite 3, Advanced 5, per Config bis 20) hilft dann nicht. Mit den Drops an den Füßen braucht es kein Magnet-Upgrade mehr; das Pickup-Upgrade des Rucksacks sortiert von selbst.
 
 **Angelschatz** würfelt in **offenem Wasser** zusätzlich einen Fund aus `dtp:gameplay/fishing/structure_finds`: Töpferscherben, Rüstungsbesatz-Vorlagen, Herz des Meeres, Prüfungsschlüssel, verzaubertes Buch, Silbersack, bewusst keine Schallplatten. AFK-Farmen im 1×1-Loch haben davon nichts. **Doppelschwimmer** würfelt die Vanilla-Angeltabelle zweimal je Wurf, überall, auch im 1×1-Loch. Mit Angelschatz wird der Fund für jedes Item einzeln gewürfelt. Beides hängt als Loot-Modifier an der Vanilla-Angel-Loot-Table.
 
@@ -207,14 +223,14 @@ Die Werte von Quick Delivery stehen in der Config (`contracts.quickDeliveryFacto
 
 | ID | Name | Stufen | Preise | Wirkung je Stufe |
 |---|---|---|---|---|
-| `wool_bonus` | Mehr Wolle | 3 | 3.000 / 12.000 / 40.000 | +1 / +2 / +3 Wolle beim Scheren, in der Farbe des Schafs; alle Wolle direkt ins Inventar |
+| `wool_bonus` | Mehr Wolle | 3 | 3.000 / 12.000 / 40.000 | +1 / +2 / +3 Wolle beim Scheren, in der Farbe des Schafs; alle Wolle vor die Füße des Spielers |
 | `baby_growth` | Schnelles Wachstum | 3 | 3.000 / 12.000 / 40.000 | Füttern lässt Jungtiere zusätzlich 25 / 50 / 100 % ihrer Restzeit wachsen (Stufe 3: sofort erwachsen) |
-| `hoe_harvest` | Flächenernte | 3 | 5.000 / 20.000 / 60.000 | Rechtsklick mit der Hacke auf eine reife Pflanze erntet 3×3 / 5×5 / 7×7 und pflanzt nach; Zuckerrohr und Kaktus über dem untersten Block; Ernte direkt ins Inventar |
+| `hoe_harvest` | Flächenernte | 3 | 5.000 / 20.000 / 60.000 | Rechtsklick mit der Hacke auf eine reife Pflanze erntet 3×3 / 5×5 / 7×7 und pflanzt nach; Zuckerrohr und Kaktus über dem untersten Block; Süßbeeren werden gepflückt; Ernte vor die Füße des Spielers |
 | `harvest_bonus` | Reiche Ernte | 3 | 8.000 / 30.000 / 90.000 | 10 / 20 / 30 % Chance je reifer Pflanze auf doppelten Ertrag, ohne zusätzliches Saatgut |
 
-Wolle und Jungtiere hängen an der Interaktion des Spielers, Dispenser profitieren nicht. Mit Mehr Wolle schert die Mod selbst (wie `ShearsItem`, über NeoForges `IShearable.onSheared`, 1 Haltbarkeit): Vanilla-Wolle und Zusatzwolle landen direkt im Inventar, was nicht passt, fällt um den Spieler. Vanilla lässt Jungtiere beim Füttern ohnehin um 10 % wachsen, der Bonus kommt dazu.
+Wolle und Jungtiere hängen an der Interaktion des Spielers, Dispenser profitieren nicht. Mit Mehr Wolle schert die Mod selbst (wie `ShearsItem`, über NeoForges `IShearable.onSheared`, 1 Haltbarkeit): Vanilla-Wolle und Zusatzwolle fallen dem Spieler vor die Füße und werden normal aufgehoben. Vanilla lässt Jungtiere beim Füttern ohnehin um 10 % wachsen, der Bonus kommt dazu.
 
-**Flächenernte** erntet alle reifen Pflanzen im Quadrat auf gleicher Höhe und pflanzt aus den Drops nach. Jede Pflanze kostet 1 Haltbarkeit (Unbreaking wirkt wie üblich), Fortune greift. Zerbricht die Hacke, endet die Ernte. Reif zählen Weizen, Karotten, Kartoffeln, Rote Bete (und andere `CropBlock`s), Netherwarze und Kakao (Stufe 2). Ein Klick auf Kakao erntet statt des waagrechten Quadrats eine senkrechte Wand an der Stammseite (3×3 / 5×5 / 7×7 aus Breite × Höhe), und zwar nur Kakao mit derselben Ausrichtung wie die angeklickte Schote; beim Nachpflanzen behält er seine Ausrichtung zum Stamm. Alle Drops der Flächenernte landen direkt im Inventar, damit sie weder verstreut auf dem Feld oder auf den nachgepflanzten Schoten liegen bleiben noch wegen der Aufsammelverzögerung zurückbleiben, wenn der Spieler weitergeht; was nicht passt, fällt um ihn zu Boden. **Zuckerrohr und Kaktus** erntet ein Klick als Säulen: im selben Quadrat je Spalte alles über dem untersten Block, beim Kaktus samt Blüte; die Basis bleibt stehen und wächst nach. Die Basis einer Spalte darf bis zu einen Block höher oder tiefer liegen als die der angeklickten, geerntet wird nur dieselbe Pflanze. Jede Säule kostet 1 Haltbarkeit; Reiche Ernte gilt hier nicht. **Reiche Ernte** gilt für die Flächenernte und für das normale Abbauen reifer Pflanzen mit der Hacke.
+**Flächenernte** erntet alle reifen Pflanzen im Quadrat auf gleicher Höhe und pflanzt aus den Drops nach. Jede Pflanze kostet 1 Haltbarkeit (Unbreaking wirkt wie üblich), Fortune greift. Zerbricht die Hacke, endet die Ernte. Reif zählen Weizen, Karotten, Kartoffeln, Rote Bete (und andere `CropBlock`s), Netherwarze, Kakao (Stufe 2) und Süßbeerenbüsche (Stufe 3; gepflückt, der Busch fällt auf Stufe 1 zurück, es wird kein Saatgut abgezogen). Ein Klick auf Kakao erntet statt des waagrechten Quadrats eine senkrechte Wand an der Stammseite (3×3 / 5×5 / 7×7 aus Breite × Höhe), und zwar nur Kakao mit derselben Ausrichtung wie die angeklickte Schote; beim Nachpflanzen behält er seine Ausrichtung zum Stamm. Alle Drops der Flächenernte erscheinen an den Füßen des Spielers ohne Aufsammelverzögerung, damit sie weder verstreut auf dem Feld oder auf den nachgepflanzten Schoten liegen bleiben noch zurückbleiben, wenn der Spieler weitergeht; was nicht passt, bleibt dort liegen. **Zuckerrohr und Kaktus** erntet ein Klick als Säulen: im selben Quadrat je Spalte alles über dem untersten Block, beim Kaktus samt Blüte; die Basis bleibt stehen und wächst nach. Die Basis einer Spalte darf bis zu einen Block höher oder tiefer liegen als die der angeklickten, geerntet wird nur dieselbe Pflanze. Jede Säule kostet 1 Haltbarkeit; Reiche Ernte gilt hier nicht. **Reiche Ernte** gilt für die Flächenernte und für das normale Abbauen reifer Pflanzen mit der Hacke.
 
 **Fortune auf Weizen und Rote Bete.** In Vanilla erhöht Fortune bei Weizen und Rote Bete nur die Samen. Die Mod gibt je reifer Pflanze zusätzlich `binomial(Fortune-Stufe, 4/7)` Stück Erntegut, im Schnitt +0,6 / +1,1 / +1,7 bei Fortune I / II / III; ohne Fortune bleibt es bei 1. Das entspricht dem Fortune-Anteil der Vanilla-Karottenformel, und die Basiswerte der Handelsliste rechnen damit. Es gilt mit jedem Werkzeug, beim normalen Abbauen und bei der Flächenernte; Fortune+ zählt mit, Reiche Ernte kopiert den erhöhten Ertrag. Umgesetzt ohne Code als Global Loot Modifier `neoforge:add_table` (`data/dtp/loot_modifiers/wheat_fortune.json`, `beetroots_fortune.json`) mit den Zusatz-Tables `data/dtp/loot_table/blocks/*_fortune.json`; die Vanilla-Tables bleiben unangetastet. GameTest `crop_fortune`.
 

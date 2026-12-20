@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -198,6 +199,11 @@ public class UpgradeTableMenu extends BlockBoundMenu {
         tag.putString("label_active", "dtp.workshop.modules.active");
         tag.putString("label_pick", "dtp.workshop.modules.pick");
         tag.putString("label_locked", "dtp.workshop.modules.locked");
+        // Zwei Abschnitte: dauerhafte Module oben, Skills (per Taste ausgelöst) darunter.
+        ListTag groups = new ListTag();
+        groups.add(StringTag.valueOf("dtp.workshop.modules.group_passive"));
+        groups.add(StringTag.valueOf("dtp.workshop.modules.group_skill"));
+        tag.put("group_labels", groups);
         ListTag all = new ListTag();
         ListTag active = new ListTag();
         for (PlayerUpgrade u : PlayerUpgrade.values()) {
@@ -212,6 +218,7 @@ public class UpgradeTableMenu extends BlockBoundMenu {
             e.putString("name", u.translationKey());
             e.putBoolean("unlocked", mine.level(u) > 0);
             e.putBoolean("active", equipped.contains(u));
+            e.putInt("group", u.isSkill() ? 1 : 0);
             all.add(e);
         }
         // Slots in Ausrüstungsreihenfolge, nicht in Enum-Reihenfolge.

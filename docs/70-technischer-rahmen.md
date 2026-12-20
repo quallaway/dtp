@@ -49,12 +49,14 @@ Regeln beim Bezahlen:
 
 ---
 
-## Die dreizehn Blöcke
+## Die Blöcke
 
 | Block | ID | Inventar | Oberfläche | Aufgabe |
 |---|---|---|---|---|
-| **Marktstand** | `market_stand` | – | Ja | Preise, Verkauf aus der Hand und aus Trade-Chests, Redstone-Verkauf je Signal |
+| **Marktstand** | `market_stand` | – | Ja | Preise, Verkauf aus der Hand und aus Trade-Chests und Loren, Redstone-Verkauf je Signal |
 | **Trade-Chest** | `trade_chest` | Ja | Vanilla-Kiste | Warenlager, gelesen von Marktstand und Bulletin-Board; Comparator: Füllstand |
+| **Marktgleis** | `market_rail` | – | – | Antriebsschiene mit Abfahrtspfeil; Kistenloren darauf zählen als Warenlager, leer verkaufte Loren fahren ab |
+| **Marktweiche** | `market_switch` | – | – | Sortiert Kistenloren nach dem Item einer angrenzenden Marktwaage; jede Lore hält kurz an |
 | **Marktwaage** | `market_scale` | – | – | Comparator-Signal aus dem Preisfaktor eines Filter-Items |
 | **Einzahlkiste** | `deposit_chest` | Ja | Ja | Taler für Käufe bereithalten, Erlöse empfangen; Comparator: Füllstand |
 | **Bulletin-Board** | `bulletin_board` | – | Ja | Contracts annehmen, aus Trade-Chests liefern, abbrechen |
@@ -101,9 +103,9 @@ Auf Ebene der Server-Welt, nicht pro Dimension — sonst hätte der Nether seine
 | ID | Klasse | Version | Inhalt |
 |---|---|---|---|
 | `dtp:market` | `MarketData` | **7** | Marktdruck je Ware, Markttag, Contract-Uhr, zuletzt gesehene Spieler (für die Spielerskalierung), Marktereignis (Countdown, Ziel, Vorwarnung, Ziel-Warteschlange), Preisverlauf, bekannte Warengruppen |
-| `dtp:progress` | `WorldProgress` | **4** | Durchlauf gestartet, Beacon-Position und Dimension, Server-Upgrades, aktive Effekte am Hauptbeacon, Neben-Beacons mit ihrer Auswahl, serverweit abgeschlossene Contracts |
-| `dtp:contract_board` | `ContractBoard` | **1** | Angebote im Aushang, nächste Rotation |
-| `dtp:blackmarket` | `BlackmarketData` | **1** | Markttag der letzten Nutzung (Tageslimit), frühester Tick für den nächsten Schwarzmarkthändler |
+| `dtp:progress` | `WorldProgress` | **6** | Durchlauf gestartet, Beacon-Position und Dimension, Server-Upgrades, aktive Effekte am Hauptbeacon, Neben-Beacons mit ihrer Auswahl, serverweit abgeschlossene Contracts |
+| `dtp:contract_board` | `ContractBoard` | **2** | Angebote im Aushang, nächste Rotation, Beutel mit Losen gegen Wiederholungen (`drawn_tickets`, `last_board`) |
+| `dtp:blackmarket` | `BlackmarketData` | **2** | Markttag der letzten Nutzung (Tageslimit), frühester Tick für den nächsten Schwarzmarkthändler, letztes Angebot je Trade-Set (`last_offers`) |
 | `dtp:chunk_loaders` | `ChunkLoaderData` | **1** | Restlaufzeit in Ticks je Chunkloader (Dimension und Position) |
 | `dtp:statistics` | `StatisticsData` | **2** | Verkäufe je Item (gesamt und je Markttag der letzten 14), abgeschlossene Contracts je Spieler und Stufe mit letztem Namen, Einnahmen je Minecraft-Tag (Verkäufe, Contracts) der letzten 14 |
 
@@ -120,6 +122,8 @@ Der Marktdruck wird **nicht getickt**, sondern bei Bedarf aus dem letzten Stand 
 | `dtp:module_cooldowns` | `ModuleCooldowns` | **1** | Zeitpunkt, ab dem ein Modul wieder bereit ist | eigener Client |
 
 Alle drei überleben Tod und Dimensionswechsel (`copyOnDeath` — in NeoForge eine bewusste Einstellung, kein Standard). Upgrades und Abklingzeiten gehen an den eigenen Client, weil Tasten und HUD der Module wissen müssen, was ausgerüstet ist.
+
+**An Kühen:** `dtp:milked_at` (`Long`, Spielzeit des letzten Melkens am [Melkstand](22-melkstand.md), −1 = nie). Gespeichert, nicht synchronisiert.
 
 ### Im Inventar
 
@@ -142,7 +146,7 @@ Handelsliste, Warengruppen, Contract-Vorlagen, Upgrade-Definitionen, Contraband-
 
 Marktwerte werden nur übertragen, solange eine Marktstand-Oberfläche offen ist — dann allerdings die ganze Handelsliste: Suche und Gruppenfilter laufen auf dem Client, weil nur er die übersetzten Itemnamen kennt.
 
-Der Client kennt die Stufen der Server-Upgrades, weil manche Wirkungen clientseitig vorgerechnet werden (Amboss-Kosten bei *Meisterschmied*). Für den *Rückbau* des Baumeisters führen Server und Client dieselbe kurze Liste zurücknehmbarer Blöcke (Paket `rebuild_mark`), weil der Client das Abbautempo vorrechnet.
+Der Client kennt die Stufen der Server-Upgrades, weil manche Wirkungen clientseitig vorgerechnet werden (Amboss-Kosten bei *Meisterschmied*). Für den *Rückbau* des Baumeisters führen Server und Client dieselbe kurze Liste zurücknehmbarer Blöcke (Paket `rebuild_mark`), weil der Client das Abbautempo vorrechnet. Welche Beacon-Effekte an der eigenen Position wirken, erfährt der Client über das Paket `beacon_effects` (`BeaconEffectSync`, nur bei Änderung, im 80-Tick-Takt der Effektvergabe); er braucht es nur für die Effektzeile oben rechts.
 
 ---
 
@@ -199,11 +203,13 @@ Die Deepslate-Staffelung ([Territorium und serverweite Effekte](20-territorium-u
 
 DTP greift nur über NeoForge-Events, Attribute und Datapacks ein, nie per Mixin. Wo Vanilla kein passendes Event hat, rechnet der Mod das Vanilla-Verhalten nach (Amboss-Kosten in `AnvilCap`, Bestäubung in `Beekeeping`). Diese Stellen sind bei Minecraft-Updates zu prüfen; GameTests vergleichen sie mit Vanilla ([Entwicklung und Test](71-entwicklung-und-test.md#entscheidungen-im-code)).
 
-**Händlerware** ([Markt](10-markt.md#händlerware)) kommt ohne Mixin aus. Seit 26.x gibt es kein `VillagerTradesEvent` mehr, die Angebote sind datengetrieben (`villager_trade`, `trade_set`). `MerchantGoods` markiert deshalb die lebenden Ergebnis-Stapel der Angebote (`MerchantOffer.getResult()`; `assemble()` kopiert sie samt Komponenten in den Ergebnis-Slot):
+**Händlerware** ([Markt](10-markt.md#händlerware)) kommt ohne Mixin aus. Seit 26.x gibt es kein `VillagerTradesEvent` mehr, die Angebote sind datengetrieben (`villager_trade`, `trade_set`). `MerchantGoods` markiert deshalb die lebenden Ergebnis-Stapel der Angebote, soweit sie im Tag `#dtp:merchant_goods` stehen (`mark`) (`MerchantOffer.getResult()`; `assemble()` kopiert sie samt Komponenten in den Ergebnis-Slot):
 - bei `PlayerContainerEvent.Open` für ein `MerchantMenu` — das feuert, bevor die Angebote an den Client gehen. Den Händler findet die Umkreissuche über `getTradingPlayer()`, weil `MerchantMenu.trader` privat ist; nur der Schwarzmarkthändler wird ausgelassen.
 - bei `TradeWithVillagerEvent` — für Angebote, die ein Stufenaufstieg mitten im Handel erzeugt.
 
-Kombinieren gibt die Markierung weiter, weil Vanilla nur die Komponenten des linken bzw. oberen Items kopiert:
+Beim Öffnen und beim Einloggen entfernt `unmarkLegacy` alte Markierungen außerhalb des Tags (nicht an beschädigbaren Items, die sie geerbt haben können).
+
+Kombinieren gibt die Markierung weiter (`inherit`, unabhängig vom Tag), weil Vanilla nur die Komponenten des linken bzw. oberen Items kopiert:
 - Amboss: `AnvilUpdateEvent` mit Priorität `LOWEST` (nach `AnvilCap`) markiert das Ergebnis, wenn links oder rechts Händlerware liegt.
 - Crafting-Reparatur: `data/minecraft/recipe/repair_item.json` zeigt auf `dtp:repair_item` (`MerchantRepairItemRecipe`, Unterklasse von `RepairItemRecipe`), weil Vanilla das Ergebnis mit `new ItemStack` neu baut. Bei Minecraft-Updates gegen `RepairItemRecipe` prüfen.
 - Schleifstein: `GrindstoneEvent.OnPlaceItem` bricht ab, wenn nur das untere Item markiert ist (`mergeItems` ist privat und wird nicht nachgebaut).
@@ -267,6 +273,12 @@ DTP läuft ohne jeden anderen Mod. Eine Anbindung darf das nie ändern. Dafür g
 Wo es ohne Code geht, gibt es keinen Code: **Better Advancements** zeigt nur Vanilla-Advancements an. DTPs Progressionslinie ist ein normaler Advancement-Baum (`data/dtp/advancement/progression/`) und erscheint ohne den Mod im Vanilla-Bildschirm, mit ihm in dessen Ansicht.
 
 **Lager-Schnittstelle.** Marktstand, Bulletin-Board, Werkstatt, Beacon und Schwarzmarkt suchen Trade-Chests und Einzahlkisten nicht nach Blockklasse, sondern nach den Block-Capabilities `dtp:trade_storage` und `dtp:deposit_storage` (`DtpStorage`, Typ `Container`). Jeder Block, der sie anbietet, zählt als Lager — auch einer aus einem anderen Mod. Ein Anbieter von `dtp:deposit_storage` muss Nicht-Taler in `canPlaceItem` ablehnen.
+
+**Loren als Lager.** `Sales.storages()` ergänzt die Capability-Suche um Kistenloren (`MinecartChest`) auf einem Marktgleis (`MarketRailBlock`) im selben Radius; maßgeblich ist die Position des Gleises (`getCurrentBlockPosOrRailBelow`). Gesucht wird nur unter geladenen Entities. Alle Lager werden gemeinsam nach Abstand sortiert (`Nearby.byDistance`). Leert ein Verkauf oder eine Lieferung eine Lore, setzt `MarketRailBlock.departIfEmptied` am Gleis den Zustand `departing=true`; das Gleis zählt ihn wie ein Redstone-Signal und löscht ihn per geplantem Tick nach 5 Ticks (`DEPART_TICKS`, kurz, damit eine direkt folgende Lore wieder gebremst wird). Leere Loren und andere Loren als Kistenloren fahren nach einer Pause weiter: `getRailDirection` plant, solange eine Lore auf dem Gleis ist, alle 2 Ticks eine Prüfung; steht eine leere Lore auf dem unbestromten Gleis, beginnt ihre Pause (10 Ticks, gemerkt in einer serverseitigen `WeakHashMap`), danach `depart`. Pause und Abfahrtsdauer teilt das Marktgleis mit der Marktweiche. Bei jedem Wechsel auf „bestromt“ setzt es stehenden Loren (unter 0,01 Blöcken je Tick) eine Geschwindigkeit von 0,1 in Pfeilrichtung (`reversed`, `MarketRailBlock.arrow`); den Rest übernimmt die Beschleunigung der Antriebsschiene. Das Modell legt die vanilla Textur `minecraft:block/rail` unter eine durchsichtige Pfeilebene; die Pfeilrichtung entsteht im Blockstate durch Drehen, an Steigungen durch das gegenüberliegende Steigungsmodell um 180° gedreht.
+
+**Marktweiche ohne Mixin.** NeoForge fragt die Schienenform je Lore ab: `BaseRailBlock.getRailDirection(state, level, pos, cart)`, aufgerufen von `OldMinecartBehavior`/`NewMinecartBehavior`. `MarketSwitchBlock` gibt ohne Lore die gerade Form zurück (Anzeige, Nachbarschienen), mit Lore die Form ihrer Durchfahrt. Die Durchfahrt (`Passage`: Herkunftsseite, Kurve ja/nein, Pause läuft) liegt in einer serverseitigen `WeakHashMap` je Lore und gilt, solange die Lore auf dieser Weiche steht — die Form wechselt nie mitten in der Kurve. Die Fahrphysik läuft nur auf dem Server; der Client sieht die gerade Form und interpoliert. Die Weiche erbt von `PoweredRailBlock`, weil Vanilla nur dort bremst und beschleunigt. Ablauf per geplantem Tick: Lore rollt (Prüfung alle 2 Ticks) → steht → 10 Ticks Pause → Entscheidung (Filter der `MarketScaleBlockEntity` gegenüber dem Abzweig) → `departing` für 5 Ticks, Anstupser zum Ausgang (`MarketRailBlock.nudge`). `updateDir` ist abgeschaltet, `findPoweredRailSignal` liefert `false`. Das Modell legt vanilla `rail` und `rail_corner` übereinander, darüber den Pfeil des Marktgleises.
+
+**Rohre anderer Mods.** Trade-Chest und Einzahlkiste registrieren zusätzlich `Capabilities.Item.BLOCK` mit `VanillaContainerWrapper` (alle Seiten). Der Wrapper fragt `canPlaceItem`, die Einzahlkiste bleibt damit taler-only.
 
 **Sophisticated Backpacks.** Zwei Rucksack-Upgrades (`dtp:trade_chest_upgrade`, `dtp:deposit_chest_upgrade`, Rezept: Upgrade-Basis + Trade-Chest bzw. Einzahlkiste) lassen einen **platzierten** Rucksack die passende Lager-Capability anbieten. Ein getragener Rucksack zählt nie: Bezahlt wird weiterhin nie aus dem Inventar. Je Rucksack ist nur eines der beiden möglich, denn ein Rucksack ist wie die Kisten entweder Waren- oder Geldlager. Das Upgrade passt nur in Rucksäcke, nicht in andere Speicher von Sophisticated Core. Rucksäcke nehmen in den Upgrade-Slot nur Items mit dem Tag `#sophisticatedbackpacks:upgrade`; DTP trägt seine beiden dort ein (`data/sophisticatedbackpacks/tags/item/upgrade.json`, mit `"required": false`, damit der Tag ohne den Mod nicht scheitert). Ohne Sophisticated Backpacks werden die Items gar nicht registriert: kein Rezept, kein Eintrag im Kreativ-Tab, keiner in JEI.
 

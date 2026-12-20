@@ -968,6 +968,123 @@ RECYCLER_BOTTOM = [
 ]
 
 
+# =====================================================================================================
+# Melkstand — Familie Handel (Eiche mit Fichtenrahmen, Eisen), Unterscheidung über die Form: vorn eine dunkle
+# Stallöffnung, in der unter einem Fichtenbalken ein Eiseneimer voller Milch am Haken hängt; die Seiten sind
+# Stalltüren mit Querriegeln und Z-Strebe, hinten hängt ein leerer Ersatzeimer, oben der Eimer von oben mit Milch.
+# Der Fichtenrahmen hat auf allen Flächen und Kanten denselben Ton (Ziffer 9).
+# Die Front zeigt zur Kuh, also vom Spieler weg (siehe docs/73-grafikstil.md, Ausnahme bei der Ausrichtung).
+# =====================================================================================================
+MILK_FRONT = [
+    "9999999999999999",
+    "9666666666666679",
+    "9777777777777789",
+    "9~~~~~~~j~~~~~~9",
+    "9~~~~jjjjjj~~~~9",
+    "9~~~j~~~~~~j~~~9",
+    "9~~JjjjjjjjjJ~~9",
+    "9~~jwwwwwwwWJ~~9",
+    "9~~Iiiiiiiiij~~9",
+    "9~~~IiiiiijJ~~~9",
+    "9~~~JjjjjjjJ~~~9",
+    "9~~~IiiiiijJ~~~9",
+    "9~~~iiiiijjJ~~~9",
+    "9~~~~JJJJJJ~~~~9",
+    "9112111111112119",
+    "9999999999999999",
+]
+
+
+def milk_side():
+    rows = [list("9" + PLANKS[y][1:15] + "9") for y in range(16)]
+    rows[0] = list("9" * 16)
+    rows[15] = list("9" * 16)
+    for y in (2, 12):
+        rows[y][1:15] = list("7" * 14)
+        rows[y + 1][1:15] = list("9" * 14)
+    # Z-Strebe von unten links nach oben rechts, Lichtkante oben links
+    for y in range(4, 12):
+        x = 16 - y
+        rows[y][x - 2] = "7"
+        rows[y][x - 1] = "8"
+        rows[y][x] = "9"
+    for x, y in ((2, 2), (13, 2), (2, 12), (13, 12)):
+        rows[y][x] = "i"
+    return rows_of(rows)
+
+
+MILK_SIDE = milk_side()
+MILK_BACK = [
+    "9999999999999999",
+    "9..............9",
+    "9777777777777779",
+    "9999999j99999999",
+    "9......j.......9",
+    "9....jjjjj.....9",
+    "9...iIIIIIj....9",
+    "9...I#####j....9",
+    "9...jiiiijJ....9",
+    "9....Iiijj.....9",
+    "9....JjjjJ.....9",
+    "9....iiijJ.....9",
+    "9.....JJJ......9",
+    "9777777777777779",
+    "9999999999999999",
+    "9999999999999999",
+]
+MILK_TOP = [
+    "9999999999999999",
+    "9..............9",
+    "9....jjjjjj....9",
+    "9...jIwwwwij...9",
+    "9...jwwwwwWj...9",
+    "9...jwwwwWWj...9",
+    "9...jiWWWWJj...9",
+    "9....JJJJJJ....9",
+    "9..............9",
+    "9777777777777779",
+    "9999999999999999",
+    "9..............9",
+    "9..............9",
+    "9..............9",
+    "9..............9",
+    "9999999999999999",
+]
+
+
+def milk_bottom():
+    rows = ["9" + PLANKS[y][1:15] + "9" for y in range(16)]
+    rows[0] = rows[15] = "9" * 16
+    return rows
+
+
+# =====================================================================================================
+# Marktgleis — nur die Auflage: ein Talerpfeil zwischen den Schienen. Schwellen und Eisen kommen aus der vanilla
+# Schienentextur (minecraft:block/rail), die das Modell darunterlegt. Der Pfeil zeigt in der Textur nach oben
+# (Norden), das Blockstate dreht ihn in die Abfahrtsrichtung. Matt ohne Strom, hell mit Strom. ' ' ist durchsichtig.
+# =====================================================================================================
+RAIL_ARROW = [
+    "                ",
+    "                ",
+    "       oo       ",
+    "      oabo      ",
+    "     oaabbo     ",
+    "    oaaabbbo    ",
+    "    oooabooo    ",
+    "      oabo      ",
+    "      oabo      ",
+    "      oabo      ",
+    "      oabo      ",
+    "      oabo      ",
+    "      oabo      ",
+    "      oooo      ",
+    "                ",
+    "                ",
+]
+MARKET_RAIL = [row.replace("a", "G").replace("b", "d").replace("o", "e") for row in RAIL_ARROW]
+MARKET_RAIL_ON = [row.replace("a", "H").replace("b", "h").replace("o", "G") for row in RAIL_ARROW]
+
+
 def build():
     T = {}
     T["market_stand_front"] = paint(MARKET_FRONT, OAK, SPRUCE, VPLANKS)
@@ -1000,6 +1117,9 @@ def build():
     T["trade_chest_back"] = paint(TRADE_BACK, CHEST)
     T["trade_chest_top"] = paint(TRADE_TOP, CHEST)
     T["trade_chest_bottom"] = paint(chest_bottom(), CHEST)
+
+    T["market_rail"] = paint(MARKET_RAIL, OAK, SPRUCE)
+    T["market_rail_on"] = paint(MARKET_RAIL_ON, OAK, SPRUCE)
 
     T["deposit_chest_front"] = paint(DEPOSIT_FRONT, CHEST)
     T["deposit_chest_side"] = paint(DEPOSIT_SIDE, CHEST)
@@ -1044,6 +1164,12 @@ def build():
     T["recycler_back"] = paint(RECYCLER_BACK, OAK)
     T["recycler_top"] = paint(RECYCLER_TOP, OAK)
     T["recycler_bottom"] = paint(RECYCLER_BOTTOM, OAK)
+
+    T["milking_stand_front"] = paint(MILK_FRONT, OAK, SPRUCE)
+    T["milking_stand_side"] = paint(MILK_SIDE, OAK, SPRUCE)
+    T["milking_stand_back"] = paint(MILK_BACK, OAK, SPRUCE)
+    T["milking_stand_top"] = paint(MILK_TOP, OAK, SPRUCE)
+    T["milking_stand_bottom"] = paint(milk_bottom(), OAK, SPRUCE)
     return T
 
 
@@ -1175,7 +1301,7 @@ def render_model(name, T, S=8):
 def preview(T, path):
     blocks = ["market_stand", "blackmarket", "bulletin_board",
               "bulletin_board+bulletin_board_flag_raised", "statistics_board", "trade_chest", "deposit_chest",
-              "beacon", "relay_beacon", "chunk_loader", "upgrade_table", "repair_station", "slot_machine", "recycler"]
+              "beacon", "relay_beacon", "chunk_loader", "upgrade_table", "repair_station", "slot_machine", "recycler", "milking_stand"]
     S, k, gap = 8, 6, 10
     cw, ch = 23 * S, 39 * S
     rowh = ch + gap

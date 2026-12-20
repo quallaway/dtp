@@ -4,9 +4,9 @@ Format und Arbeitsablauf: docs/71-entwicklung-und-test.md, Abschnitt "Handbuch b
 
   # Titel                          neues Kapitel (erscheint im Inhaltsverzeichnis)
   ## Titel {#id grid=name warning}  neue Seite; #id ist Pflicht und in allen Sprachen gleich
-                                   grid= zeigt ein Rezeptraster: beacon, market_stand, trade_chest,
+                                   grid= zeigt ein Rezeptraster: beacon, market_stand, trade_chest, market_rail, market_switch,
                                    deposit_chest, bulletin_board, statistics_board, upgrade_table, repair_station, relay_beacon,
-                                   chunk_loader, market_scale, blackmarket, slot_machine, recycler, taler, guide
+                                   chunk_loader, market_scale, blackmarket, slot_machine, recycler, milking_stand, taler, guide
                                    warning hebt die Seite rot hervor
   Leerzeile                        neuer Absatz (einfache Zeilenumbrüche werden zu Leerzeichen)
   **fett**  *kursiv*  - Punkt      Formatierung und Aufzählung
@@ -85,6 +85,20 @@ Ein Redstone-Signal lässt ihn von selbst verkaufen.
 
 Das Warenlager für Marktstand und Bulletin-Board. Füllt sie von Hand oder per Trichter. Ein Comparator liest den Füllstand wie bei einer Kiste.
 
+## Marktgleis {#block.market_rail grid=market_rail}
+
+Ein Bahnhof für Kistenloren. Hält eine Kistenlore auf einem Marktgleis in der Nähe des Marktstands, zählt sie wie eine Trade-Chest: Ihre Ware erscheint im Lager des Marktstands, und Contracts werden auch aus ihr beliefert. Loren auf anderen Schienen zählen nie.
+
+Ohne Strom hält das Gleis jede Lore an. Eine leere Lore fährt nach einem kurzen Halt in Pfeilrichtung weiter, eine beladene wartet. Wird sie beim Verkaufen oder Abliefern leer, fährt sie von selbst los. Bleibt Unverkäufliches liegen, bleibt sie stehen. Ein Redstone-Signal schickt jede Lore los.
+
+Der Pfeil zeigt beim Setzen in eure Blickrichtung. Soll die Lore andersherum fahren, setzt das Gleis neu.
+
+## Marktweiche {#block.market_switch grid=market_switch}
+
+Sortiert Kistenloren nach ihrer Ware. Stellt eine Marktwaage neben die Weiche und legt die gesuchte Ware darauf. Jede Lore hält kurz an der Weiche. Liegt diese Ware in ihr, biegt sie ab – auf der Seite, die der Waage gegenüberliegt –, sonst fährt sie in Pfeilrichtung geradeaus weiter.
+
+Mehrere Weichen hintereinander sortieren mehrere Waren. Loren aus dem Abzweig fahren zurück auf das Hauptgleis.
+
 ## Einzahlkiste {#block.deposit_chest grid=deposit_chest}
 
 Eure Kasse: Erlöse landen hier, und alle Käufe werden von hier bezahlt.
@@ -156,6 +170,14 @@ Er arbeitet wie ein Ofen: oben die Ausrüstung, unten Brennstoff, rechts kommt d
 Hopper füllen oben Ausrüstung und seitlich Brennstoff ein und ziehen unten den Schrott ab.
 
 Schrott verkauft ihr am Marktstand. Viel ist er nicht wert.
+
+## Melkstand {#block.milking_stand grid=milking_stand}
+
+Melkt Kühe in leere Eimer – die Milch für eure Kuchenfarm. Stellt ihn so, dass seine Vorderseite mit dem Eimer zur Kuh zeigt; gemolken wird die erwachsene Kuh direkt davor.
+
+Danach braucht dieselbe Kuh eine Pause. Wer viel Milch will, stellt viele Kühe an viele Stände.
+
+Hopper füllen oben und seitlich leere Eimer ein und ziehen unten die Milch ab. Per Rechtsklick legt ihr Eimer auch von Hand ein oder nehmt Milch heraus.
 
 # Der Markt
 
@@ -256,10 +278,6 @@ Nicht schneller: Kannenpflanzen, Netherwarzen, Kakao, Süßbeeren, Zuckerrohr, K
 
 **Ruhe:** Steigt ihr im Radius ab, bleibt das Reittier 1 Minute stehen – Zeit genug, es anzuleinen. Sobald es an der Leine hängt oder ihr wieder aufsteigt, ist die Ruhe vorbei.
 
-**Wege:** 30 % schneller auf Trampelpfad, Kies, Grober Erde und Wurzelerde – zu Fuß und auf allen Reittieren. Nicht in Booten und Loren. Auf Wegen addiert sich das mit dem Reittier-Tempo.
-
-*Tipp: Kies gibt es überall – eine Kiesstraße zum nächsten Außenposten ist schnell gebaut.*
-
 ## Imkerei {#fx.effect_beekeeping}
 
 Gilt für Bienenstöcke und Bienennester im Radius.
@@ -288,14 +306,6 @@ Gilt für Bienenstöcke und Bienennester im Radius.
 Halbiert den Fallschaden von Spielern im Radius, zusätzlich zur Verzauberung Federfall.
 
 Tiere und Monster fallen wie gewohnt. Reittiere schützt der Stallmeister.
-
-## Expeditionsvorbereitung {#fx.effect_expedition}
-
-- Tränke, die ihr im Radius trinkt, halten doppelt so lang – auch wenn ihr danach das Gebiet verlasst. Mit 25 % Chance bleibt der Trank erhalten.
-- Nur trinkbare Tränke, keine Wurf- und Verweiltränke. Sofortwirkungen wie Heilung bleiben einmalig.
-- Jedes Essen gibt 50 % mehr Sättigung. Die Hungerleiste füllt sich wie gewohnt.
-
-*Tipp: Vor dem Aufbruch im Gebiet Tränke trinken und satt essen.*
 
 # Serverweite Upgrades
 
@@ -330,12 +340,13 @@ Günstigere Arbeiten kosten wie gewohnt.
 
 ## Mending-Aura {#server.mending_aura}
 
-Repariert beschädigte Gegenstände im ganzen Inventar – auch Rüstung und Zweithand – langsam nebenbei, überall im Beacon-Gebiet (dieselbe Fläche wie die Beacon-Effekte) und um jeden Neben-Beacon, auch im Nether und End.
+Bewahrt abgenutzte Gegenstände im ganzen Inventar – auch Rüstung und Zweithand – vor dem Zerbrechen, überall im Beacon-Gebiet (dieselbe Fläche wie die Beacon-Effekte) und um jeden Neben-Beacon, auch im Nether und End.
 
-- Stufe I: 1 Haltbarkeit alle 10 Sekunden, Stufe II: 2
+- Stufe I: Gegenstände unter 25 % Haltbarkeit bekommen 1 Punkt alle 10 Sekunden, bis 25 % erreicht sind
+- Stufe II: schon unter 50 %, 2 Punkte alle 10 Sekunden, bis 50 %
 - Mehrere Beacons zugleich zählen nur einmal
 
-*Tipp: Die Aura pflegt, Mending repariert. Für Werkzeuge, die ihr oft benutzt, bleibt Mending der Hauptweg.*
+*Tipp: Die Aura rettet, Mending repariert. Ganz voll macht eure Werkzeuge nur Mending oder die Reparaturbank.*
 
 # Persönliche Upgrades
 
@@ -345,9 +356,13 @@ Rechtsklick mit einer Hacke auf eine reife Pflanze erntet die Fläche drumherum 
 
 - Weizen, Karotten, Kartoffeln, Rote Bete
 - Netherwarzen
-- Kakao: Die Fläche steht senkrecht an der Stammseite, geerntet wird nur Kakao auf derselben Seite. Die Bohnen landen direkt im Inventar.
+- Kakao: Die Fläche steht senkrecht an der Stammseite, geerntet wird nur Kakao auf derselben Seite.
+- Süßbeeren: gepflückt, der Busch bleibt stehen.
+- Zuckerrohr und Kaktus: alles über dem untersten Block.
 
-Nicht: Süßbeeren, Kürbisse, Melonen, Zuckerrohr, Fackellilien, Kannenpflanzen.
+Die Ernte fällt euch vor die Füße und wird ganz normal aufgehoben – Filter von Rucksäcken greifen also.
+
+Nicht: Kürbisse, Melonen, Fackellilien, Kannenpflanzen.
 
 *Tipp: Eine Wand aus Tropenbaumstämmen, eine Seite voller Kakao – ein Klick erntet die ganze Plantage. Auch Netherwarzen-Felder auf Seelensand lohnen sich.*
 
@@ -417,7 +432,7 @@ Werkzeuge und Elytren halten deutlich länger: Eine Diamant-Spitzhacke mit Haltb
 
 ## Schutz {#personal.protection_bonus}
 
-Jedes getragene Rüstungsteil zählt eine Stufe Schutz mehr, auch ohne Verzauberung. Vanilla deckelt den Schutz durch Verzauberungen insgesamt bei 80 %: Ein Set mit Schutz IV erreicht ihn mit diesem Upgrade genau.
+Brustpanzer und Hose zählen je eine Stufe Schutz mehr, auch ohne Verzauberung – zusammen 8 % weniger Schaden. Ein Set mit Schutz IV kommt damit auf 72 %, der Vanilla-Deckel liegt bei 80 %. Helm, Stiefel und Elytren bekommen nichts.
 
 ## Glück+ {#personal.fortune_bonus}
 
@@ -459,13 +474,25 @@ Nicht bei Fallschaden, Ertrinken, Gift, Hunger oder Ersticken – so ist der Sch
 
 Nur Feuerwerksraketen, die ihr im Elytren-Flug zündet. Wirkt überall, auch außerhalb des Gebiets und in anderen Dimensionen.
 
+## Expeditionsvorbereitung {#personal.expedition}
+
+Wirkt überall, solange das Modul steckt – auch außerhalb des Gebiets und in anderen Dimensionen.
+
+- Tränke halten doppelt so lang. Mit 25 % Chance bleibt der Trank erhalten.
+- Nur trinkbare Tränke, keine Wurf- und Verweiltränke. Sofortwirkungen wie Heilung bleiben einmalig.
+- Jedes Essen gibt 50 % mehr Sättigung. Die Hungerleiste füllt sich wie gewohnt.
+
+*Tipp: Für lange Touren ins Modul stecken, für die Arbeit an der Basis gegen Rausch oder Barriere tauschen.*
+
 ## Doppelsprung {#personal.double_jump}
 
 Ein zweiter Sprung in der Luft, einmal bis zur nächsten Landung. Nicht im Wasser, beim Klettern, beim Reiten, beim Fliegen und im Elytren-Flug.
 
 ## Fischernetz {#personal.fishing_net}
 
-Fängt mit der Fähigkeitstaste alle Kabeljaue, Lachse, Tropenfische und Kugelfische, die im Umkreis von 3 Blöcken im Wasser schwimmen. Die Beute landet direkt im Inventar.
+Fängt mit der Fähigkeitstaste alle Kabeljaue, Lachse, Tropenfische, Kugelfische und Tintenfische, die im Umkreis von 6 Blöcken im Wasser schwimmen. Die Beute fällt euch vor die Füße.
+
+- Plünderung wirkt beim Netz nicht – weder von der Waffe noch aus der Werkstatt.
 
 - Fische aus dem Eimer – etwa im Aquarium – bleiben verschont.
 - Ohne Fisch in Reichweite passiert nichts, die Abklingzeit startet dann nicht.

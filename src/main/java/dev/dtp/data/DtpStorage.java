@@ -5,7 +5,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.BlockCapability;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
+import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 
 import dev.dtp.Dtp;
 import dev.dtp.registry.ModBlocks;
@@ -43,5 +46,11 @@ public final class DtpStorage {
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(TRADE, ModBlocks.TRADE_CHEST_BE.get(), (chest, context) -> chest);
         event.registerBlockEntity(DEPOSIT, ModBlocks.DEPOSIT_CHEST_BE.get(), (chest, context) -> chest);
+        // Rohre anderer Mods (Create, Mekanism, Pipez …) beliefern und leeren Trade-Chest und Einzahlkiste wie eine
+        // Vanilla-Kiste. Der Wrapper fragt canPlaceItem: Die Einzahlkiste nimmt weiter nur Taler an.
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlocks.TRADE_CHEST_BE.get(), (chest, side) -> VanillaContainerWrapper.of(chest));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlocks.DEPOSIT_CHEST_BE.get(), (chest, side) -> VanillaContainerWrapper.of(chest));
+        // Melkstand: Rohre anderer Mods sehen dieselben Seiten wie ein Vanilla-Hopper (oben/seitlich Eimer, unten Milch).
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlocks.MILKING_STAND_BE.get(), WorldlyContainerWrapper::new);
     }
 }

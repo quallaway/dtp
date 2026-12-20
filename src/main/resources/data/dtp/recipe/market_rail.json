@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "T": "dtp:trade_chest",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "I I",
+    "ITI",
+    "IRI"
+  ],
+  "result": {
+    "count": 6,
+    "id": "dtp:market_rail"
+  }
+}

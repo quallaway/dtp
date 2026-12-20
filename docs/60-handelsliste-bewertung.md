@@ -78,7 +78,7 @@ Dorfbewohner sind ein Umrechnungsautomat: Billiges rein, Smaragd raus, Smaragd r
 
 Folge: **Jedes Item, das ein Dorfbewohner verkauft, ist im Extremfall gratis und unbegrenzt.** Begrenzt wird es nur durch die Marktsättigung. Maßgeblich ist deshalb nicht der Gleichgewichtspreis, sondern die [Marktkapazität](#marktkapazität): wie viel Taler ein frischer Markt hergibt, bevor er gesättigt ist.
 
-**Händlerware:** Seit v6 trägt alles, was ein Händler herausgibt, die Markierung `dtp:merchant_goods` und ist unverkäuflich ([Händlerware](10-markt.md#händlerware)). Der Extremfall trifft damit nur noch Waren, deren Markierung sich waschen lässt: platzierbare Blöcke, die sich selbst wieder abbauen lassen (Wolle, Redstone), und Rezepte aus Händlerware-Zutaten. Für alle anderen Dorfbewohner-Waren (Lapis, Glowstone-Staub, Enderperle, Apfel) sind D1 und D2 nicht mehr nötig; ihre Neubewertung steht aus ([TODO v6](95-todo-v6.md)). Neue Einträge müssen die Pool-Prüfung `merchant_goods_pool` bestehen.
+**Händlerware:** Seit v6 tragen die Händler-Waren aus `#dtp:merchant_goods` die Markierung `dtp:merchant_goods` und sind unverkäuflich ([Händlerware](10-markt.md#händlerware)). Andere Händler-Waren (Wolle, Glowstone, Schwarzpulver, Schleimball …) bleiben unmarkiert und verkäuflich; für sie gilt der Extremfall weiter. Bei Händlerware trifft er nur noch Waren, deren Markierung sich waschen lässt: Redstone und Rezepte aus Händlerware-Zutaten. Für die übrigen markierten Waren (Lapis, Enderperle, Apfel) sind D1 und D2 nicht mehr nötig; ihre Neubewertung steht aus ([TODO v6](95-todo-v6.md)). Neue Einträge müssen die Pool-Prüfung `merchant_goods_pool` bestehen.
 
 Daraus folgen drei Regeln:
 

@@ -1,0 +1,21 @@
+{
+  "tab": "body",
+  "icon": {"sprite": "dtp:upgrade/expedition_potions"},
+  "x": 5,
+  "y": 2,
+  "max_level": 1,
+  "costs": [
+    12000
+  ],
+  "requires": [
+    {
+      "upgrade": "module_slots",
+      "level": 1
+    }
+  ],
+  "params": {
+    "potion_duration": 200,
+    "potion_keep_chance": 25,
+    "saturation_bonus": 50
+  }
+}

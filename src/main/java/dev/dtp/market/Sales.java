@@ -15,12 +15,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 import dev.dtp.DtpConfig;
 import dev.dtp.advancement.DtpAdvancements;
+import dev.dtp.block.MarketRailBlock;
 import dev.dtp.currency.DepositChests;
 import dev.dtp.currency.Taler;
 import dev.dtp.data.DtpStorage;
@@ -28,7 +30,8 @@ import dev.dtp.data.Nearby;
 import dev.dtp.data.Protocol;
 
 /**
- * Verkauf am Marktstand — aus der Hand oder aus den Trade-Chests in Reichweite.
+ * Verkauf am Marktstand — aus der Hand oder aus den Lagern in Reichweite: Trade-Chests und Kistenloren auf
+ * Marktgleis. Wird eine Lore dabei leer, fährt sie ab ({@link MarketRailBlock#departIfEmptied}).
  * Der Erlös geht in die Einzahlkisten in Reichweite des Marktstands; findet er dort keinen Platz, ins Inventar.
  *
  * Ein Verkauf, der weniger als {@link #MIN_REVENUE} Taler brächte, findet nicht statt — die Items bleiben, wo sie
@@ -62,13 +65,44 @@ public final class Sales {
 
     public enum HandMode { ONE, STACK, ALL }
 
-    /** Alle Warenlager in Reichweite, nächstes zuerst: Trade-Chests und alles, was {@link DtpStorage#TRADE} anbietet. */
-    public static List<Container> tradeChests(ServerLevel level, BlockPos market) {
-        List<Container> chests = new ArrayList<>();
-        for (DtpStorage.Found found : Nearby.find(level, market, DtpConfig.TRADE_CHEST_RADIUS.get(), DtpStorage.TRADE)) {
-            chests.add(found.container());
+    /** Wie viele Lager der Marktstand liest: Trade-Chests (samt fremder Lager mit {@link DtpStorage#TRADE}) und Loren. */
+    public record StorageCount(int chests, int carts) {
+        public boolean none() {
+            return chests == 0 && carts == 0;
         }
-        return chests;
+    }
+
+    /**
+     * Alle Warenlager in Reichweite, nächstes zuerst: Trade-Chests, alles, was {@link DtpStorage#TRADE} anbietet,
+     * und Kistenloren auf einem Marktgleis. Eine Lore zählt mit der Position ihres Gleises.
+     */
+    public static List<Container> storages(ServerLevel level, BlockPos market) {
+        List<Container> containers = new ArrayList<>();
+        for (DtpStorage.Found found : findStorages(level, market)) {
+            containers.add(found.container());
+        }
+        return containers;
+    }
+
+    public static StorageCount countStorages(ServerLevel level, BlockPos market) {
+        int chests = 0;
+        int carts = 0;
+        for (DtpStorage.Found found : findStorages(level, market)) {
+            if (found.container() instanceof MinecartChest) {
+                carts++;
+            } else {
+                chests++;
+            }
+        }
+        return new StorageCount(chests, carts);
+    }
+
+    private static List<DtpStorage.Found> findStorages(ServerLevel level, BlockPos market) {
+        int radius = DtpConfig.TRADE_CHEST_RADIUS.get();
+        List<DtpStorage.Found> found = new ArrayList<>(Nearby.find(level, market, radius, DtpStorage.TRADE));
+        found.addAll(MarketRailBlock.cartsNear(level, market, radius));
+        found.sort(Nearby.byDistance(market));
+        return found;
     }
 
     /**
@@ -77,7 +111,7 @@ public final class Sales {
      */
     public static int countForDelivery(ServerLevel level, BlockPos center, Predicate<ItemStack> matches) {
         int count = 0;
-        for (Container chest : tradeChests(level, center)) {
+        for (Container chest : storages(level, center)) {
             for (int i = 0; i < chest.getContainerSize(); i++) {
                 ItemStack stack = chest.getItem(i);
                 if (!stack.isEmpty() && matches.test(stack)) {
@@ -95,7 +129,7 @@ public final class Sales {
      */
     public static int takeForDelivery(ServerLevel level, BlockPos center, Predicate<ItemStack> matches, int max) {
         List<Source> sources = new ArrayList<>();
-        for (Container chest : tradeChests(level, center)) {
+        for (Container chest : storages(level, center)) {
             for (int i = 0; i < chest.getContainerSize(); i++) {
                 sources.add(new Source(chest, i));
             }
@@ -134,6 +168,9 @@ public final class Sales {
             container.setChanged();
             taken += take;
         }
+        for (Slot slot : slots) {
+            MarketRailBlock.departIfEmptied(slot.source().container());
+        }
         return taken;
     }
 
@@ -156,7 +193,7 @@ public final class Sales {
     /** Verkaufbare Ware in allen Trade-Chests in Reichweite, je Item zusammengefasst, in Reihenfolge der Handelsliste. */
     public static List<StockLine> stock(ServerLevel level, BlockPos market) {
         Map<Item, Integer> counts = new LinkedHashMap<>();
-        for (Container chest : tradeChests(level, market)) {
+        for (Container chest : storages(level, market)) {
             for (int i = 0; i < chest.getContainerSize(); i++) {
                 ItemStack stack = chest.getItem(i);
                 if (sellable(stack)) {
@@ -190,7 +227,7 @@ public final class Sales {
      * Gesamtmenge unter dem Mindesterlös läge, bleiben in den Kisten.
      */
     public static Result sellFromChests(ServerLevel level, BlockPos market, Player player, Item only) {
-        List<Container> chests = tradeChests(level, market);
+        List<Container> chests = storages(level, market);
         Map<Item, Integer> counts = new LinkedHashMap<>();
         for (Container chest : chests) {
             for (int i = 0; i < chest.getContainerSize(); i++) {
@@ -234,6 +271,7 @@ public final class Sales {
             }
             if (changed) {
                 chest.setChanged();
+                MarketRailBlock.departIfEmptied(chest);
             }
         }
     }
@@ -244,7 +282,7 @@ public final class Sales {
      * Ein Stapel unter dem Mindesterlös wird übersprungen, sonst bliebe die Anlage an ihm hängen.
      */
     public static Result sellOneStack(ServerLevel level, BlockPos market) {
-        for (Container chest : tradeChests(level, market)) {
+        for (Container chest : storages(level, market)) {
             for (int i = 0; i < chest.getContainerSize(); i++) {
                 ItemStack stack = chest.getItem(i);
                 if (sellable(stack) && worthSelling(level, market, stack.getItem(), stack.getCount())) {
@@ -252,6 +290,7 @@ public final class Sales {
                     int count = stack.getCount();
                     chest.setItem(i, ItemStack.EMPTY);
                     chest.setChanged();
+                    MarketRailBlock.departIfEmptied(chest);
                     long revenue = Market.sell(level, market, item, count);
                     Protocol.log(level.getServer(), null, "sell_redstone", Market.itemId(item).toString(), count, revenue);
                     return payout(level, market, null, count, revenue);

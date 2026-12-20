@@ -1,5 +1,7 @@
 package dev.dtp.upgrade;
 
+import java.util.Set;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -198,7 +200,7 @@ public final class PlayerUpgradeEffects {
     /**
      * Verzauberungsboni auf getragene Gegenstände. Vanilla fragt die Stufen ab, ohne den Träger mitzuteilen (Angel beim
      * Auswerfen, Haltbarkeit, Schutz) — zugeordnet wird über den Stapel selbst: Lure und Luck of the Sea auf Angeln,
-     * Unbreaking auf Hände und Rüstung, Protection nur auf Rüstung. Effizienz ist ein Attribut, siehe {@link #refresh}. Das Event feuert sehr oft; nicht beschädigbare Stapel steigen sofort aus.
+     * Unbreaking auf Hände und Rüstung, Protection nur auf Brustpanzer und Hose ({@link #PROTECTION_SLOTS}). Effizienz ist ein Attribut, siehe {@link #refresh}. Das Event feuert sehr oft; nicht beschädigbare Stapel steigen sofort aus.
      */
     @SubscribeEvent
     static void onEnchantmentLevel(GetEnchantmentLevelEvent event) {
@@ -223,10 +225,16 @@ public final class PlayerUpgradeEffects {
             addBonus(event, stack, player, Enchantments.LUCK_OF_THE_SEA, PlayerUpgrade.LUCK_OF_THE_SEA_BONUS);
         }
         addBonus(event, stack, player, Enchantments.UNBREAKING, PlayerUpgrade.UNBREAKING_BONUS);
-        if (holding.slot().isArmor()) {
+        if (PROTECTION_SLOTS.contains(holding.slot())) {
             addBonus(event, stack, player, Enchantments.PROTECTION, PlayerUpgrade.PROTECTION_BONUS);
         }
     }
+
+    /**
+     * Rüstungsteile, die den Bonus von Schutz bekommen. Nur zwei Teile: Das Upgrade gibt insgesamt höchstens 2
+     * Verzauberungsschutzpunkte, ein Set mit Protection IV kommt damit auf 72 % statt auf den Vanilla-Deckel von 80 %.
+     */
+    public static final Set<EquipmentSlot> PROTECTION_SLOTS = Set.of(EquipmentSlot.CHEST, EquipmentSlot.LEGS);
 
     /** Addiert den Bonus — bewusst auch über das Vanilla-Maximum hinaus, aber nur, wo die Verzauberung passt. */
     private static void addBonus(GetEnchantmentLevelEvent event, ItemStack stack, Player player, ResourceKey<Enchantment> key,
@@ -256,7 +264,7 @@ public final class PlayerUpgradeEffects {
     /**
      * Wirkung von Rausch für einen Kill; ohne ausgerüstetes Modul nichts. Dauer aus {@code values}, Effektstufen je
      * Stufe aus {@code params} {@code speed} und {@code strength} (wie im Spiel angezeigt, 0 = kein Effekt). Für dieselbe
-     * Dauer sammelt der Spieler in größerem Radius auf ({@code params.pickup_range} Blöcke mehr, siehe {@link PickupBoost}).
+     * Dauer sammelt der Spieler in größerem Radius auf ({@code params.pickup_range} Blöcke mehr, siehe {@link ItemMagnet}).
      */
     public static void rush(Player player) {
         int level = PlayerUpgrades.level(player, PlayerUpgrade.RUSH);
@@ -273,7 +281,7 @@ public final class PlayerUpgradeEffects {
         if (strength > 0) {
             player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, seconds * 20, strength - 1, false, true));
         }
-        PickupBoost.grant(player, seconds * 20, def.param("pickup_range", level, 1));
+        ItemMagnet.grant(player, seconds * 20, def.param("pickup_range", level, 1));
     }
 
     /**

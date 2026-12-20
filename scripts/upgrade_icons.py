@@ -550,6 +550,32 @@ ICONS["fishing_net"] = icon(fishing_net(), {
     "a": "#C6A271", "b": "#B18953", "c": "#D6C5AD", "d": "#986D4E", "e": "#6B442B", "f": "#000000"})   # Kabeljau
 
 
+# Grenze aufheben: offenes Vorhängeschloss, der Bügel ist links eingesteckt und rechts herausgehoben.
+def open_border():
+    return icon([
+        "................",
+        "......aaaa......",
+        ".....aAAAAa.....",
+        "....aA....Aa....",
+        "....aA....Aa....",
+        "....aA....Aa....",
+        "....aA....bb....",
+        "....aA..........",
+        "...kkkkkkkkkk...",
+        "...kyyyyyyyyYk..",
+        "...kyyyKKyyyYk..",
+        "...kyyyKKyyyYk..",
+        "...kyyyyKyyyYk..",
+        "...kYYYYYYYYYk..",
+        "...kkkkkkkkkkk..",
+        "................"],
+        {"a": "#C6C6C6", "A": "#6E6E6E", "b": "#9A9A9A",                          # Bügel
+         "k": "#5A3A0E", "y": "#F2C230", "Y": "#B8860B", "K": "#3A2508"})         # Schlosskörper
+
+
+ICONS["open_border"] = open_border()
+
+
 # --- Vorschau ------------------------------------------------------------------------------------------
 def read_png(data):
     """Kleiner PNG-Leser für die Vanilla-Vergleichsbilder (8 Bit RGBA/RGB/Palette, auch Paletten < 8 Bit)."""

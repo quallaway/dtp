@@ -54,6 +54,13 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    // Melkstand: Spielzeit (Ticks), zu der die Kuh zuletzt gemolken wurde, −1 = nie. Gespeichert, damit Neuladen die
+    // Abklingzeit nicht zurücksetzt.
+    public static final Supplier<AttachmentType<Long>> MILKED_AT = ATTACHMENTS.register("milked_at",
+            () -> AttachmentType.builder(() -> -1L)
+                    .serialize(Codec.LONG.fieldOf("tick"))
+                    .build());
+
     /**
      * Nur an den eigenen Client. Attrappen aus den GameTests haben keine Verbindung — NeoForge synchronisiert schon
      * beim ersten Zugriff, ohne diese Prüfung bräche jeder Test mit einem Mock-Spieler ab.

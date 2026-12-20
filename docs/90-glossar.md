@@ -7,13 +7,22 @@
 ## Markt
 
 **Taler**
-Die Währung des Mods, ein **echtes Item** in neun Stufen (Kupfer, Silber, Gold in je drei Formen, jeweils Faktor 9). Verdient durch Verkauf am Marktstand und durch Contracts, nebenbei auch in Strukturkisten. Siehe [Markt](10-markt.md#der-taler).
+Die Währung des Mods, ein **echtes Item** in neun Stufen (Kupfer, Silber, Gold in je drei Formen, jeweils Faktor 9). Der Tooltip zeigt den Wert des ganzen Stapels. Verdient durch Verkauf am Marktstand und durch Contracts, nebenbei auch in Strukturkisten. Siehe [Markt](10-markt.md#der-taler).
 
 **Marktstand**
-Die Handelsstation: ein Block, **kein NPC**. Preisübersicht, Verkauf aus der Hand und aus den Trade-Chests in Reichweite, Redstone-Verkauf eines Stapels.
+Die Handelsstation: ein Block, **kein NPC**. Preisübersicht, Verkauf aus der Hand und aus dem Lager in Reichweite (Trade-Chests und Kistenloren auf Marktgleis), Redstone-Verkauf eines Stapels.
 
 **Trade-Chest**
 Das Warenlager des Marktstands und des Bulletin-Boards. Verkauft nicht selbst; Ware hinein von Hand oder per Hopper.
+
+**Marktgleis**
+Antriebsschiene als Bahnhof: Eine Kistenlore darauf zählt in Reichweite des Marktstands wie eine Trade-Chest. Unbestromt hält sie die Lore an, bestromt schickt sie sie in Pfeilrichtung los. Leere Loren fahren nach kurzem Halt weiter, beladene warten, bis sie leer verkauft sind. Kein Preisvorteil, nur Verwaltung.
+
+**Marktweiche**
+Sortiert Kistenloren: Liegt das Item der angrenzenden Marktwaage in der Lore, biegt sie ab (weg von der Waage), sonst fährt sie geradeaus. Jede Lore hält kurz an.
+
+**Lager**
+Alles, woraus Marktstand und Bulletin-Board lesen: Trade-Chests, fremde Blöcke mit `dtp:trade_storage` und Kistenloren auf Marktgleis in Reichweite.
 
 **Einzahlkiste**
 Ein Block, der **Taler bereithält**. Alle Upgrades werden aus Einzahlkisten in Reichweite bezahlt, Erlöse und Contract-Belohnungen landen dort. Mehrere Kisten in Reichweite bilden einen gemeinsamen Vorrat.
@@ -74,10 +83,10 @@ Ein Auftrag über eine bestimmte Itemmenge gegen eine Belohnung über dem Marktw
 Die Größenklasse eines Contracts, Stufe 1 bis 4. Höhere Stufen fordern und zahlen mehr. Freigeschaltet am Beacon; jede Stufe braucht serverweit abgeschlossene Contracts.
 
 **Händlerware**
-Ein Item von einem Vanilla-Händler (Dorfbewohner, fahrender Händler, Geschenk an den Helden des Dorfes), erkennbar an der grauen Tooltip-Zeile „Händlerware“. Zählt für keinen Contract, ist unverkäuflich und geht nicht in den Recycler. Smaragde und Schwarzmarkt-Ware sind nie Händlerware. Siehe [Markt](10-markt.md#händlerware).
+Ein Item von einem Vanilla-Händler (Dorfbewohner, fahrender Händler, Geschenk an den Helden des Dorfes), das im Tag `#dtp:merchant_goods` steht (Werkzeug, Rüstung, Bücher, Contract-Nahrung, Redstone, Lapis, Enderperle, Nautilusschale), erkennbar an der grauen Tooltip-Zeile „Händlerware“. Zählt für keinen Contract, ist unverkäuflich und geht nicht in den Recycler. Smaragde und Schwarzmarkt-Ware sind nie Händlerware. Siehe [Markt](10-markt.md#händlerware).
 
 **Bulletin-Board**
-Der Block für Contracts: Aushang lesen, annehmen, liefern, abbrechen. Geliefert wird aus den Trade-Chests in Reichweite.
+Der Block für Contracts: Aushang lesen, annehmen, liefern, abbrechen. Geliefert wird aus dem Lager in Reichweite (Trade-Chests und Loren auf Marktgleis).
 
 **Statistik-Tafel**
 Der Block, der die Verkäufe des Servers je Ware (14 Markttage oder gesamt) und die abgeschlossenen Contracts je Spieler und Stufe zeigt. Nur Anzeige.
@@ -130,7 +139,7 @@ Ein Glaskasten mit schwebender Enderperle (`dtp:chunk_loader`). Gegen Taler aus 
 Das Gebiet innerhalb der Grenze, gemeinsam für alle Spieler. Beacon-Radius = Territorium = World-Border: ein Bereich, drei Namen. Voller Markt gilt nur hier und nur in der Oberwelt.
 
 **Grenze**
-Die Vanilla-World-Border um den Hauptbeacon. Wächst in Grenzstufen; Grenzstufe 11 entfernt sie vollständig.
+Die Vanilla-World-Border um den Hauptbeacon. Wächst in Grenzstufen; das eigene Upgrade „Grenze aufheben“ (nach Grenzstufe 10) entfernt sie vollständig.
 
 **Effektslot**
 Ein Platz am Beacon für genau einen aktiven Beacon-Effekt. Start 0, bis zu 3 über das Server-Upgrade *Effektslot*. Siehe [Beacon-Effekte](21-beacon-effekte.md).
@@ -163,6 +172,9 @@ Zerlegt ausgediente Ausrüstung zu Schrott (`dtp:recycler`), wie ein Ofen mit Br
 **Schrott**
 Ware aus dem Recycler (`dtp:scrap`), verkauft am Marktstand. Höchstens so viel wert wie die Rohstoffe am Boden des Markts.
 
+**Melkstand**
+Melkt die erwachsene Kuh vor seiner Front in leere Eimer (`dtp:milking_stand`), mit Abklingzeit pro Kuh. Wie ein Ofen: oben leere Eimer, unten zieht ein Hopper nur die Milch ab. Für automatische Kuchenfarmen. Siehe [Melkstand](22-melkstand.md).
+
 **Spielautomat**
 Glücksspiel ohne Oberfläche (`dtp:slot_machine`): Rechtsklick mit einem Taler, drei Walzen drehen sich für alle sichtbar, der Gewinn fällt vorn heraus. Die Auszahlungsquote liegt unter 100 %, auf Dauer ist der Automat eine Talersenke. Siehe [Spielautomat](17-spielautomat.md).
 
@@ -176,7 +188,10 @@ Ein persönliches Upgrade, das nur wirkt, solange es in einem Modulslot steckt. 
 Ein persönlicher Platz für ein Modul, 1 bis 3 über das Spieler-Upgrade *Modulslots*. Umstecken ist kostenlos, geht aber nur an der Werkstatt im Territorium oder im Radius eines Neben-Beacons.
 
 **Fähigkeit** (Skill)
-Ein Modul mit aktiver Wirkung, ausgelöst mit der Fähigkeitstaste (Standard `R`): Dash, Doppelsprung, Schutzschild, Heilimpuls. Höchstens eine Fähigkeit zugleich ausgerüstet.
+Ein Modul mit aktiver Wirkung, ausgelöst mit der Fähigkeitstaste (Standard `R`): Dash, Doppelsprung, Schutzschild, Heilimpuls, Fischernetz. Höchstens eine Fähigkeit zugleich ausgerüstet.
+
+**Magnet**
+Zieht Items im erweiterten Radius sichtbar zum Spieler, wo sie normal aufgehoben werden. Kurzzeitig nach Rausch und nach dem Baumfällen. Die Drops von Abbaufläche, Baumfällen, Vein Mining, Scheren, Fischernetz und Flächenernte fallen dem Spieler vor die Füße statt direkt ins Inventar, damit Rucksack-Filter greifen.
 
 ---
 

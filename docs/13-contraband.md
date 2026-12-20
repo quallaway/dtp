@@ -86,8 +86,9 @@ Werte aus `data/dtp/dtp/contraband/<id>.json`:
 | Schleimrute | `dtp:oozing_rod` | 10 | 3 s | 400 | `search_chunks` 4, `outline_seconds` 6 |
 | Spawnstab | `dtp:spawn_wand` | 16 | 5 s | 300 | `radius` 16, `seconds` 10, `max_marks` 400 |
 | Taschengeld-Beutel | `dtp:pocket_money_pouch` | 8 | 25 s | 800 | `radius` 32, `seconds` 30 |
-| Gun | `dtp:gun` | 8 | 0,5 s | 250 | `damage` 28, `range` 64 |
+| Gun | `dtp:gun` | 8 | 0,5 s | 250 | `damage` 40, `range` 64 |
 | Endlose Fackel | `dtp:endless_torch` | 256 | 0,25 s | 10 | – |
+| Jetpack | `dtp:jetpack` | 12 | 6 s | 300 | `strength` 26, `seconds` 2,5, `clearance` 3 |
 
 Die Schleimrute hieß bis 4.0.0 `dtp:dowsing_rod`. Ein Item-Alias (`ModItems`) erhält vorhandene Ruten in bestehenden Welten ([Migration](72-migration.md)).
 
@@ -127,7 +128,8 @@ Löscht Feuerblöcke und brennende Wesen im Würfel mit `radius` um den Spieler,
 ### Gun
 
 - Hitscan: Der Strahl geht in Blickrichtung bis `range` und endet am ersten Block. Getroffen wird das erste Wesen davor.
-- Der Schaden kommt aus dem eigenen Schadenstyp `dtp:gunshot` mit eigener Todesmeldung. Er läuft nicht über den Nahkampf, deshalb wirken weder Verzauberungen noch Werkstatt-Boni. Rüstung zählt.
+- Der Schaden kommt aus dem eigenen Schadenstyp `dtp:gunshot` mit eigener Todesmeldung. Er läuft nicht über den Nahkampf, deshalb wirken weder Verzauberungen noch Werkstatt-Boni. Es ist kein magischer Schaden: Rüstung, Rüstungshärte, Schutz und Resistenz verringern ihn.
+- 40 Schaden töten einen Enderman (40 LP) mit einem Schuss; `dtp:gunshot` ist kein Projektil, er weicht nicht aus. Gegen Spieler: ungerüstet, in Leder oder Eisen ohne Schutz tödlich. Diamant überlebt ab 5 Stufen Schutz insgesamt, Netherite ab 1, Eisen ab 11, Leder ab 12.
 - Gegen Spieler nur, wenn PvP an ist (das macht Vanilla von selbst).
 - Spur aus Partikeln (`CRIT`), Knall-Ton.
 - Ein Fehlschuss kostet eine Ladung, denn der Schuss ist gefallen.
@@ -136,6 +138,16 @@ Löscht Feuerblöcke und brennende Wesen im Würfel mit `radius` um den Spieler,
 
 - Rechtsklick auf einen Block setzt eine normale Fackel, je nach Seite als Boden- oder Wandfackel. Jede Fackel kostet eine Ladung, das Item bleibt.
 - Der Name ist der Witz: Ladungen gibt es nur gegen Taler.
+
+### Jetpack
+
+- Rechtsklick trägt den Spieler `seconds` lang beschleunigend nach oben. Mit den Standardwerten sind das rund 55 Blöcke unter Schub und etwa 10 Blöcke Ausrollen, zusammen etwa 65. Gedacht ist es zum Fällen großer Bäume, als Starthilfe für die Elytra und um aus Schluchten herauszukommen.
+- **Um die Landung kümmert sich der Spieler selbst.** Das sagt auch der Tooltip. Die Fallhöhe zählt ab dem Ende des Schubs.
+- Zünden geht überall, auch im Sprung und im Fall. Im Fall fängt der Schub den Sturz ab; über den Cooldown lässt sich das teuer wiederholen. Das ist gewollt.
+- **Elytra:** Solange der Schub wirkt, öffnet sich die Elytra nicht (Vanilla). Ein Gleitflug wird unterbrochen. Nach dem Schub kann der Spieler sie wieder öffnen.
+- **Keine Zündung** (kostet nichts, startet keinen Cooldown) unter einer Decke in `clearance` Blöcken über dem Kopf, in Wasser und Lava, im Kreativflug und auf einem Reittier. Statt einer Meldung kommen ein Rauchwölkchen und ein kurzes Zischen.
+- **Geysir:** Beim Start schießt eine Dampffontäne aus den Füßen, dazu ein Spritzring, Dampfzischen und Wasserrauschen. Während des Schubs zieht der Spieler eine Dampfsäule hinter sich her. Beides sehen alle Spieler.
+- **Technik:** Der Schub ist der Vanilla-Effekt *Schweben* in Stufe `strength`, unsichtbar und ohne Symbol. Vanilla nähert die Steiggeschwindigkeit je Tick um ein Fünftel an `0,05 × (Stufe + 1)` Blöcke pro Tick an. Daher kommt das Beschleunigen, und der Client rechnet den Flug flüssig vor. Die Flug-Prüfung des Servers nimmt *Schweben* aus. In Flüssigkeiten wirkt *Schweben* nicht, daher die Sperre dort. Milch beendet den Schub vorzeitig. Die Dampfsäule läuft über `Lingering` alle 10 Ticks und verteilt sich über die zuletzt geflogene Strecke.
 
 ---
 
@@ -176,18 +188,19 @@ Die Gewichte sind ungefähr umgekehrt proportional zum Händlerpreis:
 
 | Item | Gewicht | Stück | je Kiste |
 |---|---|---|---|
-| Rückkehrrolle | 14 | 1–2 | 2,8 % |
-| Regen-Katalysator | 13 | 1 | 2,6 % |
-| Amethyst-Katalysator | 13 | 1–2 | 2,6 % |
-| Endlose Fackel | 12 | 1 | 2,4 % |
-| Schleimrute | 12 | 1 | 2,4 % |
-| Wachglocke | 9 | 1 | 1,8 % |
-| Spawnstab | 9 | 1 | 1,8 % |
-| Feuerlöscher | 7 | 1 | 1,4 % |
-| Taschengeld-Beutel | 7 | 1 | 1,4 % |
-| Gun | 4 | 1 | 0,8 % |
+| Rückkehrrolle | 14 | 1–2 | 2,6 % |
+| Regen-Katalysator | 13 | 1 | 2,4 % |
+| Amethyst-Katalysator | 13 | 1–2 | 2,4 % |
+| Endlose Fackel | 12 | 1 | 2,2 % |
+| Schleimrute | 12 | 1 | 2,2 % |
+| Wachglocke | 9 | 1 | 1,7 % |
+| Spawnstab | 9 | 1 | 1,7 % |
+| Jetpack | 8 | 1 | 1,5 % |
+| Feuerlöscher | 7 | 1 | 1,3 % |
+| Taschengeld-Beutel | 7 | 1 | 1,3 % |
+| Gun | 4 | 1 | 0,7 % |
 
-Contraband kommt damit aus rund 12 % aller Strukturkisten.
+Contraband kommt damit aus rund 13 % aller Strukturkisten.
 
 **Daten:**
 - `data/dtp/loot_modifiers/structure_finds.json` enthält `chance`, `min_charge_fraction`, `max_charge_fraction` und `exclude` (Pfad-Präfixe).

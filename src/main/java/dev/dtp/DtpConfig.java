@@ -211,7 +211,7 @@ public final class DtpConfig {
             .define("beacon.borderEnabled", true);
 
     public static final ModConfigSpec.ConfigValue<List<? extends Integer>> RADIUS_CHUNKS = BUILDER
-            .comment("Grenzradius in Chunks je Stufe (Index 0 = Startradius). Die Stufe nach dem letzten Eintrag entfernt die Grenze vollständig.")
+            .comment("Grenzradius in Chunks je Stufe (Index 0 = Startradius). Der letzte Eintrag ist die größte Grenze; aufgehoben wird sie mit dem eigenen Upgrade border_removal.")
             .defineList("beacon.radiusChunks",
                     List.of(12, 16, 20, 25, 31, 39, 49, 62, 80, 106, 140),
                     () -> 12, o -> o instanceof Integer i && i > 0);
@@ -255,11 +255,6 @@ public final class DtpConfig {
             .comment("Beacon-Effekt Federfall: so viel Prozent des Fallschadens bleiben im Radius übrig.")
             .defineInRange("beacon.fallDamagePercent", 50, 0, 100);
 
-    public static final ModConfigSpec.IntValue ROAD_SPEED_BONUS = BUILDER
-            .comment("Beacon-Effekt Stallmeister (Wege): Tempo-Aufschlag in Prozent auf Blöcken aus dem Tag dtp:road",
-                    "(zu Fuß und für gelenkte Reittiere aus dem Tag dtp:mounts).")
-            .defineInRange("beacon.roadSpeedBonus", 30, 0, 200);
-
     public static final ModConfigSpec.IntValue MOUNT_SPEED_BONUS = BUILDER
             .comment("Beacon-Effekt Stallmeister (Reittiere): Tempo-Aufschlag in Prozent für gelenkte Reittiere aus dem Tag",
                     "dtp:mounts im Radius (Pferdefamilie, Schwein, Schreiter, Nautilus, Glücklicher Ghast).",
@@ -290,18 +285,6 @@ public final class DtpConfig {
             .comment("Beacon-Effekt Baumeister (Rückbau): so viele Sekunden lang lässt sich ein selbst gesetzter Block sofort zurücknehmen.")
             .defineInRange("beacon.rebuildSeconds", 10, 1, 60);
 
-    public static final ModConfigSpec.IntValue POTION_DURATION_PERCENT = BUILDER
-            .comment("Beacon-Effekt Expeditionsvorbereitung: Dauer eines im Radius getrunkenen Tranks in Prozent der normalen Dauer.")
-            .defineInRange("beacon.potionDurationPercent", 200, 100, 1000);
-
-    public static final ModConfigSpec.IntValue POTION_KEEP_CHANCE = BUILDER
-            .comment("Beacon-Effekt Expeditionsvorbereitung: Chance in Prozent, dass ein im Radius getrunkener Trank erhalten bleibt.")
-            .defineInRange("beacon.potionKeepChance", 25, 0, 100);
-
-    public static final ModConfigSpec.IntValue FOOD_SATURATION_BONUS = BUILDER
-            .comment("Beacon-Effekt Expeditionsvorbereitung: zusätzliche Sättigung in Prozent für im Radius gegessenes Essen.")
-            .defineInRange("beacon.foodSaturationBonus", 50, 0, 200);
-
     public static final ModConfigSpec.IntValue MENDING_AURA_REPAIR = BUILDER
             .comment("Server-Upgrade Mending-Aura Stufe I: Haltbarkeitspunkte je beschädigtem Item im ganzen Inventar alle 10 Sekunden, im Effektgebiet des Hauptbeacons und im Radius jedes Neben-Beacons.")
             .defineInRange("beacon.mendingAuraRepair", 1, 1, 100);
@@ -309,6 +292,15 @@ public final class DtpConfig {
     public static final ModConfigSpec.IntValue MENDING_AURA_REPAIR_2 = BUILDER
             .comment("Server-Upgrade Mending-Aura Stufe II: Haltbarkeitspunkte je beschädigtem Item alle 10 Sekunden.")
             .defineInRange("beacon.mendingAuraRepair2", 2, 1, 100);
+
+    public static final ModConfigSpec.IntValue MENDING_AURA_THRESHOLD = BUILDER
+            .comment("Server-Upgrade Mending-Aura Stufe I: repariert nur Items mit weniger Resthaltbarkeit als diesem Anteil in Prozent,",
+                    "und höchstens bis dorthin. Die Aura bewahrt Ausrüstung vor dem Zerbrechen, sie ersetzt Mending nicht.")
+            .defineInRange("beacon.mendingAuraThreshold", 25, 1, 100);
+
+    public static final ModConfigSpec.IntValue MENDING_AURA_THRESHOLD_2 = BUILDER
+            .comment("Server-Upgrade Mending-Aura Stufe II: Schwelle der Resthaltbarkeit in Prozent, wie Stufe I.")
+            .defineInRange("beacon.mendingAuraThreshold2", 50, 1, 100);
 
     public static final ModConfigSpec.IntValue BEACON_DEPOSIT_RADIUS = BUILDER
             .comment("Reichweite in Blöcken, in der der Beacon nach Einzahlkisten sucht. Größer als deposit.radius, damit die Kiste neben der Pyramide stehen kann.")
@@ -467,6 +459,12 @@ public final class DtpConfig {
     public static final ModConfigSpec.BooleanValue CHUNKLOADER_NATURAL_SPAWNING = BUILDER
             .comment("Chunkloader: In geladenen Chunks spawnen Mobs natürlich, auch ohne Spieler in der Nähe (für Mob-Farmen).")
             .define("chunkloader.naturalSpawning", true);
+
+    // --- Melkstand --------------------------------------------------------------------------------
+
+    public static final ModConfigSpec.IntValue MILKING_COOLDOWN = BUILDER
+            .comment("Melkstand: Sekunden, bis dieselbe Kuh wieder gemolken werden kann. Viele Kühe = viel Milch.")
+            .defineInRange("milkingStand.cooldownSeconds", 60, 1, 86400);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 

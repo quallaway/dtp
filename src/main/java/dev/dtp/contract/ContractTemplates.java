@@ -22,6 +22,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -225,6 +226,16 @@ public class ContractTemplates extends SimpleJsonResourceReloadListener<Contract
                 Holder.Reference<Enchantment> tmp = order.get(n);
                 order.set(n, order.get(j));
                 order.set(j, tmp);
+            }
+            // Rüstung: zuerst ein Schutz-Typ. Nur einer der vier passt, Dornen und Haltbarkeit passen zu allem — ohne
+            // diesen Vorrang füllen sie fast immer die übrigen Plätze. Bücher nehmen jede Verzauberung und bleiben frei.
+            if (!isBook(item)) {
+                for (int n = 0; n < order.size(); n++) {
+                    if (order.get(n).is(EnchantmentTags.ARMOR_EXCLUSIVE)) {
+                        order.addFirst(order.remove(n));
+                        break;
+                    }
+                }
             }
             List<Holder.Reference<Enchantment>> picked = new ArrayList<>();
             for (Holder.Reference<Enchantment> holder : order) {

@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "branch=none,facing=north,powered=false": {
+      "model": "dtp:block/market_switch_none"
+    },
+    "branch=left,facing=north,powered=false": {
+      "model": "dtp:block/market_switch_left"
+    },
+    "branch=right,facing=north,powered=false": {
+      "model": "dtp:block/market_switch_right"
+    },
+    "branch=none,facing=east,powered=false": {
+      "model": "dtp:block/market_switch_none",
+      "y": 90
+    },
+    "branch=left,facing=east,powered=false": {
+      "model": "dtp:block/market_switch_left",
+      "y": 90
+    },
+    "branch=right,facing=east,powered=false": {
+      "model": "dtp:block/market_switch_right",
+      "y": 90
+    },
+    "branch=none,facing=south,powered=false": {
+      "model": "dtp:block/market_switch_none",
+      "y": 180
+    },
+    "branch=left,facing=south,powered=false": {
+      "model": "dtp:block/market_switch_left",
+      "y": 180
+    },
+    "branch=right,facing=south,powered=false": {
+      "model": "dtp:block/market_switch_right",
+      "y": 180
+    },
+    "branch=none,facing=west,powered=false": {
+      "model": "dtp:block/market_switch_none",
+      "y": 270
+    },
+    "branch=left,facing=west,powered=false": {
+      "model": "dtp:block/market_switch_left",
+      "y": 270
+    },
+    "branch=right,facing=west,powered=false": {
+      "model": "dtp:block/market_switch_right",
+      "y": 270
+    },
+    "branch=none,facing=north,powered=true": {
+      "model": "dtp:block/market_switch_none_on"
+    },
+    "branch=left,facing=north,powered=true": {
+      "model": "dtp:block/market_switch_left_on"
+    },
+    "branch=right,facing=north,powered=true": {
+      "model": "dtp:block/market_switch_right_on"
+    },
+    "branch=none,facing=east,powered=true": {
+      "model": "dtp:block/market_switch_none_on",
+      "y": 90
+    },
+    "branch=left,facing=east,powered=true": {
+      "model": "dtp:block/market_switch_left_on",
+      "y": 90
+    },
+    "branch=right,facing=east,powered=true": {
+      "model": "dtp:block/market_switch_right_on",
+      "y": 90
+    },
+    "branch=none,facing=south,powered=true": {
+      "model": "dtp:block/market_switch_none_on",
+      "y": 180
+    },
+    "branch=left,facing=south,powered=true": {
+      "model": "dtp:block/market_switch_left_on",
+      "y": 180
+    },
+    "branch=right,facing=south,powered=true": {
+      "model": "dtp:block/market_switch_right_on",
+      "y": 180
+    },
+    "branch=none,facing=west,powered=true": {
+      "model": "dtp:block/market_switch_none_on",
+      "y": 270
+    },
+    "branch=left,facing=west,powered=true": {
+      "model": "dtp:block/market_switch_left_on",
+      "y": 270
+    },
+    "branch=right,facing=west,powered=true": {
+      "model": "dtp:block/market_switch_right_on",
+      "y": 270
+    }
+  }
+}

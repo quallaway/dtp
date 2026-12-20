@@ -30,6 +30,77 @@ Der Befehl schreibt die Datei neu, lädt sie und schickt sie an verbundene Clien
 
 ---
 
+## Balance: Mending-Aura, Expedition, Stallmeister, Schutz (20. Dezember 2026)
+
+### Was zu tun ist
+
+1. **Backup** von Welt und `config/`.
+2. **`.jar` ersetzen** und den Server starten.
+3. **Config:** Vier Schlüssel entfallen, zwei kommen mit Standardwert dazu. NeoForge räumt die alten Einträge beim Start selbst aus der `dtp-synced.toml`. Die Werte der Expeditionsvorbereitung stehen jetzt als `params` im Datapack (`dtp/player_upgrade/expedition.json`).
+
+   | Schlüssel | vorher | jetzt |
+   |---|---|---|
+   | `beacon.roadSpeedBonus` | `30` | entfällt |
+   | `beacon.potionDurationPercent` | `200` | entfällt, `params.potion_duration` |
+   | `beacon.potionKeepChance` | `25` | entfällt, `params.potion_keep_chance` |
+   | `beacon.foodSaturationBonus` | `50` | entfällt, `params.saturation_bonus` |
+   | `beacon.mendingAuraThreshold` | – | `25` (Stufe I repariert nur unter 25 % Haltbarkeit) |
+   | `beacon.mendingAuraThreshold2` | – | `50` (Stufe II unter 50 %) |
+
+4. **Eigene Datapacks prüfen:** `dtp/upgrade/effect_expedition.json` und der Block-Tag `dtp:road` werden nicht mehr gelesen und können weg. Ein überschriebenes `dtp/player_upgrade/protection_bonus.json` behält seinen alten Preis.
+
+### Was sich ändert
+
+**Geändert — Mending-Aura.** Sie repariert nur noch Gegenstände unter 25 % (Stufe II: 50 %) Resthaltbarkeit und hört an dieser Schwelle auf. Sie bewahrt vor dem Zerbrechen, voll machen nur Mending und die Reparaturbank.
+
+**Verschoben — Expeditionsvorbereitung.** Der Beacon-Effekt `effect_expedition` ist jetzt das persönliche Modul `expedition` (Körper, 12.000 Taler, braucht einen Modulslot). Es wirkt überall, solange es steckt.
+
+**Gekürzt — Stallmeister.** Der Wegebonus (+30 % Tempo auf Trampelpfad, Kies, Grober Erde und Wurzelerde) entfällt. Zucht, Fohlen, Reittier-Tempo, Fallschutz und Ruhe bleiben.
+
+**Gekürzt — Schutz.** Das Spieler-Upgrade `protection_bonus` gibt +1 Protection nur noch auf Brustpanzer und Hose, insgesamt also +2 Punkte statt +4. Ein Set mit Protection IV kommt auf 72 % statt 80 %. Der Preis steigt von 20.000 auf 60.000 Taler; wer es schon besitzt, behält es.
+
+### Was mit den Daten passiert
+
+- `dtp:progress` geht von Version 6 auf **7**. `effect_expedition` verschwindet ersatzlos aus gekauften Upgrades, der Effektauswahl am Hauptbeacon und der Auswahl aller Neben-Beacons; ein belegter Slot wird frei. **Keine Erstattung** und keine Gutschrift des Moduls (siehe [Grundsätzliches](#grundsätzliches)).
+- Spieler-Upgrades ändern sich nicht. Das Modul muss jeder Spieler selbst an der Werkstatt kaufen.
+- **Admin-Befehle:** `/dtp admin upgrade effect_expedition …` gibt es nicht mehr.
+- **Zurück auf die ältere Version** geht nicht, sie lehnt Version 7 ab. Vor dem Update ein Backup anlegen.
+
+---
+
+## Grenze aufheben als eigenes Upgrade (20. Dezember 2026)
+
+### Was zu tun ist
+
+1. **Backup** von Welt und `config/`.
+2. **`.jar` ersetzen** und den Server starten. Die Config ändert sich nicht.
+3. **Eigene Datapacks prüfen**, falls sie `dtp/upgrade/border.json` überschreiben: Der Grenzradius hat jetzt 10 Stufen, das Aufheben steht in `dtp/upgrade/border_removal.json`. Ein überschriebenes `border.json` mit 11 Stufen bietet eine elfte Stufe an, die nichts mehr bewirkt.
+
+### Was mit den Daten passiert
+
+- `dtp:progress` geht von Version 5 auf **6**. Wer den Grenzradius auf Stufe 11 hatte, hat danach Grenzradius Stufe 10 und **Grenze aufheben** (`border_removal`) Stufe 1. Die Grenze bleibt aufgehoben, alle anderen Stände ändern sich nicht.
+- Das Advancement „Die Welt steht offen“ hängt jetzt an `border_removal`. Wer es schon hat, behält es.
+- **Admin-Befehle:** Die Grenze hebt jetzt `/dtp admin upgrade border_removal 1` auf (statt `border 11`), `border_removal 0` setzt sie wieder.
+- **Zurück auf die ältere Version** geht nicht, sie lehnt Version 6 ab. Vor dem Update ein Backup anlegen.
+
+---
+
+## Melkstand, Beutel am Bulletin-Board, Gegenwehr des Händlers (20. Dezember 2026)
+
+### Was zu tun ist
+
+1. **Backup** von Welt und `config/`.
+2. **`.jar` ersetzen** und den Server starten. Neuer Config-Schlüssel: `milkingStand.cooldownSeconds` (60), er kommt mit Standardwert dazu.
+
+### Was mit den Daten passiert
+
+- `dtp:contract_board` geht von Version 1 auf **2**. Umgeschrieben wird nichts, neu sind die Felder `drawn_tickets` und `last_board` (Beutel mit Losen gegen Wiederholungen). Der erste Aushang nach dem Update beginnt eine frische Runde.
+- `dtp:blackmarket` geht von Version 1 auf **2**, neu ist `last_offers`. Der erste Händler nach dem Update sperrt noch nichts.
+- Neu ist das Attachment `dtp:milked_at` an Kühen. Ohne Melkstand entsteht es nie.
+- **Zurück auf die ältere Version** geht nicht, sie lehnt die neuen Versionen ab. Vor dem Update ein Backup anlegen.
+
+---
+
 ## Statistik-Tafel: Reiter Einnahmen (23. November 2026)
 
 ### Was zu tun ist
@@ -405,7 +476,7 @@ Wer den Effekt gekauft hat, behält ihn. Er ist danach weiter aktiv.
 
    `diff` zeigt vorher, was sonst noch abweicht. Wurde nichts bewusst angepasst, reicht `/dtp admin config reset all`. Neue Schlüssel (`contracts.tierValue`, `beacon.mendingAuraRadius` usw.) kommen von selbst dazu.
 
-   Der Reset von `beacon.radiusChunks` setzt die Grenze sofort nach der neuen Liste, die Stufe bleibt gleich. **Vorher prüfen, dass niemand außerhalb der neuen Grenze steht** (siehe unten). Wer die Datei stattdessen von Hand ändert, setzt die Grenze danach mit `/dtp admin upgrade border <aktuelle Stufe>` neu.
+   Der Reset von `beacon.radiusChunks` setzt die Grenze sofort nach der neuen Liste, die Stufe bleibt gleich. **Vorher prüfen, dass niemand außerhalb der neuen Grenze steht** (siehe unten). Wer die Datei stattdessen von Hand ändert, setzt die Grenze danach mit `/dtp admin upgrade border <aktuelle Stufe>` neu (eine aufgehobene Grenze mit `/dtp admin upgrade border_removal 1`).
 
 ### Was mit den Daten passiert
 

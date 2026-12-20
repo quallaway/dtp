@@ -104,7 +104,9 @@ public class BulletinBoardMenu extends BlockBoundMenu {
         // Feste Fenstergröße: Platz für den voll ausgebauten Aushang und alle möglichen Slots.
         tag.putInt("board_max", ContractBoard.maxBoardSize());
         tag.putInt("slots_max", Contracts.maxSlots());
-        tag.putInt("trade_chests", Sales.tradeChests(level, pos).size());
+        Sales.StorageCount storages = Sales.countStorages(level, pos);
+        tag.putInt("trade_chests", storages.chests());
+        tag.putInt("carts", storages.carts());
         tag.putInt("deposit_chests", DepositChests.find(level, pos).chests().size());
         MenuSync.putComponent(tag, "message", message);
         return tag;

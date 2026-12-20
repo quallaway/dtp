@@ -16,9 +16,15 @@ Ein Effekt wirkt nur, solange er in einem **Effektslot** steckt. Ohne Upgrade gi
 
 **Jeder Effekt setzt Effektslot I voraus** (`requires` im Datapack, zusätzlich im Code geprüft). Sonst wäre er bezahlt, aber wirkungslos.
 
-Das ist die wichtigste Balancing-Entscheidung am Beacon: Mit der Zeit besitzt die Gruppe viele Effekte, kann aber nur wenige gleichzeitig nutzen. 11 Effekte stehen höchstens 3 Slots gegenüber. Der Beacon bleibt dadurch eine Entscheidung statt einer Sammlung.
+Das ist die wichtigste Balancing-Entscheidung am Beacon: Mit der Zeit besitzt die Gruppe viele Effekte, kann aber nur wenige gleichzeitig nutzen. 10 Effekte stehen höchstens 3 Slots gegenüber. Der Beacon bleibt dadurch eine Entscheidung statt einer Sammlung.
 
 Gekauft werden Slots und Effekte am Hauptbeacon im Reiter **Module**. Der Reiter **Effekte** ist die Auswahl: oben die belegten Slots, darunter alle Effekte, gesperrte abgeblendet. **Umstecken ist kostenlos und jederzeit möglich.** Jeder Spieler darf umstecken. Sinkt die Slotzahl (etwa nach einer Config-Änderung), fallen die letzten Einträge weg.
+
+### Anzeige
+
+Alle Beacon-Effekte, die an der eigenen Position wirken, stehen **oben rechts** in einer eigenen Zeile unter den Statuseffekten, im blauen Rahmen der Vanilla-Beacon-Effekte. Das gilt für die Vanilla-basierten (Sprungkraft, Nachtsicht, Wasseratmung, Resistenz) wie für die eigenen (Landwirtschaft, Stallmeister, Imker, Baumeister, Federfall, Ruhige Nächte, Expedition). Die Vanilla-basierten vergibt der Beacon ohne eigenes Statuseffekt-Symbol, damit nichts doppelt erscheint; im Inventar stehen sie weiter in der Effektliste. Mit F1 verschwindet die Zeile.
+
+Der Server prüft im Takt der Effektvergabe (alle 80 Ticks), welche Effekte an der Position jedes Spielers wirken, und schickt nur Änderungen (Paket `beacon_effects`, `BeaconEffectSync`). Beim Betreten oder Verlassen eines Gebiets erscheint oder verschwindet die Zeile deshalb mit bis zu 4 s Verzögerung. Ofentempo und Mending-Aura belegen keinen Slot und stehen nicht in der Zeile.
 
 ---
 
@@ -37,7 +43,7 @@ Die **Stärke** eines Effekts ist an Haupt- und Neben-Beacon gleich, nur die Fl�
 
 ### Hauptbeacon
 
-Das Effektgebiet ist **unabhängig von der aktuellen Grenzstufe** immer das Gebiet der Stufe 10, quadratisch wie die Grenze, damit auch ihre Ecken abgedeckt sind. Solange eine Grenze steht, ist damit jeder erreichbare Ort der Oberwelt versorgt, und ein eigener Radius ist überflüssig. Erst nach dem Aufheben der Grenze (Stufe 11) endet die Wirkung des Hauptbeacons an diesem Gebiet.
+Das Effektgebiet ist **unabhängig von der aktuellen Grenzstufe** immer das Gebiet der Stufe 10, quadratisch wie die Grenze, damit auch ihre Ecken abgedeckt sind. Solange eine Grenze steht, ist damit jeder erreichbare Ort der Oberwelt versorgt, und ein eigener Radius ist überflüssig. Erst nach dem Aufheben der Grenze (eigenes Upgrade nach Stufe 10) endet die Wirkung des Hauptbeacons an diesem Gebiet.
 
 Der Radius wird nicht durch Partikel markiert. Wer im Wirkungsbereich steht, sieht das an den aktiven Effekten.
 
@@ -57,7 +63,7 @@ Vanilla-Effekte werden alle 80 Ticks an die Spieler im Wirkungsbereich verteilt,
 
 ## Die Effekte
 
-Alle 11 Effekte sind Freischaltungen mit einer Stufe, gekauft am Hauptbeacon, und belegen einen Effektslot. Alle kommen ohne Mixin aus.
+Alle 10 Effekte sind Freischaltungen mit einer Stufe, gekauft am Hauptbeacon, und belegen einen Effektslot. Alle kommen ohne Mixin aus.
 
 | ID | Name | Preis | Kurz |
 |---|---|---|---|
@@ -66,12 +72,11 @@ Alle 11 Effekte sind Freischaltungen mit einer Stufe, gekauft am Hauptbeacon, un
 | `effect_water_breathing` | Wasseratmung | 6.000 | Wasseratmung |
 | `effect_resistance` | Resistenz | 30.000 | Resistenz I |
 | `effect_agriculture` | Landwirtschaft | 30.000 | Trampelschutz, Pflanzenwachstum, Kompost |
-| `effect_stablemaster` | Stallmeister | 12.000 | Zuchtpause, bessere Fohlen, Reittiere schneller, ohne Fallschaden und nach dem Absteigen ruhig, +30 % Tempo auf `dtp:road` |
+| `effect_stablemaster` | Stallmeister | 12.000 | Zuchtpause, bessere Fohlen, Reittiere schneller, ohne Fallschaden und nach dem Absteigen ruhig |
 | `effect_beekeeping` | Imkerei | 15.000 | Mehr Honig, Ernte-Bonus, Bestäubung, friedliche Bienen |
 | `effect_builder` | Baumeister | 15.000 | +2 Blöcke Reichweite, selbst gesetzte Blöcke 10 s lang sofort zurücknehmen |
 | `effect_feather_fall` | Federfall | 8.000 | Fallschaden halbiert |
 | `effect_quiet_nights` | Ruhige Nächte | 6.000 | Keine Phantome |
-| `effect_expedition` | Expeditionsvorbereitung | 25.000 | Längere Tränke, mehr Sättigung |
 
 ### Spielereffekte
 
@@ -97,7 +102,7 @@ Bei `randomTickSpeed` 3 braucht Weizen auf einem ideal angelegten Feld im Schnit
 
 ### Stallmeister
 
-Alles für Tiere und Reittiere. Bis Version 4.3 waren das die Effekte Pferdezucht und Straßenbau, die Zuchtpause gehörte zur Landwirtschaft ([Migration](72-migration.md)).
+Alles für Tiere und Reittiere. Bis Version 4.3 waren das die Effekte Pferdezucht und Straßenbau, die Zuchtpause gehörte zur Landwirtschaft ([Migration](72-migration.md)). Der Wegebonus aus dem Straßenbau (+30 % Tempo auf Trampelpfad, Kies, Grober Erde und Wurzelerde, auch zu Fuß) ist entfallen: Pauschales Lauftempo im ganzen Gebiet machte Reittiere und Wege zur Pflicht statt zur Wahl.
 
 | Teil | Wirkung | Config |
 |---|---|---|
@@ -105,15 +110,12 @@ Alles für Tiere und Reittiere. Bis Version 4.3 waren das die Effekte Pferdezuch
 | **Fohlen** | Gesundheit, Sprungkraft und Tempo rücken nach Vanillas Wurf um 10 % der Lücke zum Vanilla-Maximum nach oben, nie darüber. Pferd, Esel, Maultier, Lama, Händlerlama (`Horse` und `AbstractChestedHorse`). Die übrigen Reittiere erben keine Werte | `beacon.horseInheritanceBonus` (10) |
 | **Reittiere** | Gelenkte Reittiere sind 20 % schneller. Fallschaden nehmen Reittiere im Radius keinen, auch unberitten, ihre Reiter auch nicht | `beacon.mountSpeedBonus` (20) |
 | **Ruhe** | Steigt ein Spieler im Radius ab, bleibt das Reittier 60 s stehen, damit es sich in Ruhe anleinen lässt. Gilt für alle Reittiere, auch ungelenkte (Lama, ungesatteltes Pferd). Endet früher beim Anleinen und beim Aufsteigen | `beacon.mountRestSeconds` (60, 0–600, 0 = aus) |
-| **Wege** | +30 % Tempo auf Blöcken aus dem Tag `dtp:road`, zu Fuß und auf gelenkten Reittieren. Standard: Trampelpfad, Kies, Grobe Erde, Wurzelerde, per Datapack änderbar. Nicht in Boot oder Lore. Addiert sich mit dem Reittier-Tempo | `beacon.roadSpeedBonus` (30) |
 
 **Reittiere** sind alle Wesen im Entity-Tag `dtp:mounts` (per Datapack erweiterbar): Pferd, Esel, Maultier, Lama, Händlerlama, Dromedar, Wüstendromedar, Skelett- und Zombiepferd, Schwein, Schreiter, Nautilus, Zombie-Nautilus und Glücklicher Ghast. Tempo gibt es nur, wenn der Spieler das Tier selbst lenkt (`getControllingPassenger`): Pferde brauchen einen Sattel, Schweine und Schreiter zusätzlich die Angel in der Hand, der Glückliche Ghast ein Geschirr. Lamas lassen sich nicht lenken, sie bekommen nur den Fallschutz. Der Glückliche Ghast rechnet sein Reittempo aus `FLYING_SPEED`, alle anderen aus `MOVEMENT_SPEED`; der Modifier sitzt jeweils auf dem passenden Attribut.
 
 Der Stallmeister nützt auch, wenn alle Pferde schon ausgezüchtet sind. Er setzt alle 10 Ticks einen Tempo-Modifier am Reittier (nach dem Absteigen wird er entfernt) und bricht den Fallschaden über `LivingIncomingDamageEvent` ab, weil Pferde den Fallschaden ohne `LivingFallEvent` berechnen.
 
 **Ruhe, Technik.** `EntityMountEvent` beim Absteigen setzt einen flüchtigen Modifier −100 % (`ADD_MULTIPLIED_TOTAL`) auf `MOVEMENT_SPEED` und `FLYING_SPEED`; das Tier kann dann weder wandern noch fliegen, wird aber von Leine und Stößen weiter bewegt. Der 10-Tick-Durchlauf beendet die Ruhe nach Ablauf, beim Anleinen und wenn wieder jemand aufsitzt; Aufsteigen beendet sie schon im Event. Weil der Modifier flüchtig ist, endet die Ruhe auch beim Entladen des Tiers. Gemerkt werden nur ruhende Tiere, über Tiere im Radius wird nicht iteriert.
-
-Der Wegebonus belohnt Infrastruktur statt pauschales Tempo wie am Vanilla-Beacon. Trampelpfad ist eindeutig, in der Natur fast nie vorhanden und mit der Schaufel billig in Strecke gebaut. Der Standard-Tag enthält außerdem Kies, Grobe Erde und Wurzelerde.
 
 **Zuchtpause, Technik.** Tiere, die ein Junges werfen, laufen über `BabyEntitySpawnEvent`. Die Pause wird am Ende des Ticks verkürzt, weil Vanilla sie erst nach dem Event auf 6000 setzt. Frosch, Sniffer und Schildkröte setzen die Pause ohne dieses Event (Laich, Ei oder Gelege statt Junges). Für sie prüft `EntityTickEvent.Post` per `instanceof`, ob das Alter gerade frisch auf 6000 steht. Nur dann wird der Radius geprüft. Über Tiere im Radius wird nicht iteriert.
 
@@ -132,7 +134,7 @@ Vanilla verwirft die UUID einer Biene beim Einzug in den Stock. Die Nestfüllung
 
 | Effekt | Wirkung | Config | Technik |
 |---|---|---|---|
-| **Baumeister: Reichweite** | +2 Blöcke Reichweite beim Bauen und Abbauen | `beacon.builderReach` (2) | Attribut-Modifier `block_interaction_range`, alle 10 Ticks gesetzt oder entfernt |
+| **Baumeister: Reichweite** | +2 Blöcke Reichweite beim Bauen und Abbauen; die Angriffsreichweite (`entity_interaction_range`) bleibt unverändert | `beacon.builderReach` (2) | Attribut-Modifier `block_interaction_range`, alle 10 Ticks gesetzt oder entfernt |
 | **Baumeister: Rückbau** | Selbst gesetzte Blöcke lassen sich 10 s lang sofort abbauen und kommen zurück ins Inventar, ohne Werkzeugverschleiß. Nicht für Blöcke mit Inhalt (BlockEntity) wie Truhen | `beacon.rebuildSeconds` (10) | siehe unten |
 | **Federfall** | Fallschaden halbiert, nur für Spieler (Tiere und Monster nicht; Reittiere schützt der Stallmeister) | `beacon.fallDamagePercent` (50 = Anteil, der übrig bleibt) | `LivingFallEvent` |
 | **Ruhige Nächte** | Keine Phantome für Spieler im Radius. Der Preis ist der Slot, und ohne Phantome gibt es keine Phantomhaut | – | `PlayerSpawnPhantomsEvent` |
@@ -143,15 +145,7 @@ Der Baumeister bündelt beides, was beim Bauen Wege spart: weiter greifen und Fe
 
 ### Expeditionsvorbereitung
 
-Die Basis wird zum Ort, an dem man sich für den Aufbruch rüstet.
-
-| Wirkung | Config |
-|---|---|
-| Im Radius getrunkene Tränke halten **doppelt so lang**, auch nach dem Verlassen des Radius | `beacon.potionDurationPercent` (200) |
-| Der Trank bleibt mit 25 % Chance ganz erhalten | `beacon.potionKeepChance` (25) |
-| Im Radius gegessenes Essen gibt +50 % Sättigung, höchstens bis zur Hungerleiste | `beacon.foodSaturationBonus` (50) |
-
-Beacon-Effekte und Sofortwirkungen (Heilung, Schaden) sind nicht betroffen. Tränke bleiben Tränke: Der Effekt senkt den Aufwand drumherum, statt sie zu ersetzen. Technik: `LivingEntityUseItemEvent.Finish`.
+War bis Dezember 2026 ein Beacon-Effekt und ist jetzt das persönliche Modul [Expeditionsvorbereitung](31-module-und-faehigkeiten.md) (`expedition`). Als Beacon-Effekt wirkte es nur dort, wo man ohnehin versorgt ist; als Modul begleitet es auf die Expedition und konkurriert dort mit Rausch und Barriere um einen Slot ([Migration](72-migration.md)).
 
 ---
 

@@ -218,8 +218,10 @@ public class MarketMenu extends BlockBoundMenu {
             }
         }
 
-        // Lager: Ware aus den Trade-Chests in Reichweite.
-        tag.putInt("trade_chests", Sales.tradeChests(level, pos).size());
+        // Lager: Ware aus den Trade-Chests und Kistenloren auf Marktgleis in Reichweite.
+        Sales.StorageCount storages = Sales.countStorages(level, pos);
+        tag.putInt("trade_chests", storages.chests());
+        tag.putInt("carts", storages.carts());
         List<Sales.StockLine> stock = Sales.stock(level, pos);
         ListTag stockTag = new ListTag();
         long stockTotal = 0;

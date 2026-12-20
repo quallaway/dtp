@@ -19,6 +19,7 @@
     { "item": "minecraft:music_disc_11",                         "key": "dtp:farmable_music_disc",  "base": 1061,    "h": 1,      "t": 4 },
     { "item": "minecraft:music_disc_13",                         "key": "dtp:farmable_music_disc",  "base": 1061,    "h": 1,      "t": 4 },
     { "item": "minecraft:music_disc_5",                          "key": "dtp:structure_music_disc", "base": 4244,    "h": 1,      "t": 4 },
+    { "item": "minecraft:music_disc_bounce",                     "key": "dtp:structure_music_disc", "base": 2122,    "h": 1,      "t": 4 },
     { "item": "minecraft:music_disc_blocks",                     "key": "dtp:farmable_music_disc",  "base": 1061,    "h": 1,      "t": 4 },
     { "item": "minecraft:music_disc_cat",                        "key": "dtp:farmable_music_disc",  "base": 1061,    "h": 1,      "t": 4 },
     { "item": "minecraft:music_disc_chirp",                      "key": "dtp:farmable_music_disc",  "base": 1061,    "h": 1,      "t": 4 },

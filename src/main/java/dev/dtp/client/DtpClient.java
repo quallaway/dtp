@@ -30,6 +30,7 @@ public class DtpClient {
         event.register(ModMenus.BEACON.get(), BeaconScreen::new);
         event.register(ModMenus.DEPOSIT_CHEST.get(), DepositChestScreen::new);
         event.register(ModMenus.RECYCLER.get(), RecyclerScreen::new);
+        event.register(ModMenus.MILKING_STAND.get(), MilkingStandScreen::new);
         event.register(ModMenus.BULLETIN_BOARD.get(), BulletinBoardScreen::new);
         event.register(ModMenus.STATISTICS_BOARD.get(), StatisticsScreen::new);
         event.register(ModMenus.UPGRADE_TABLE.get(), UpgradeTableScreen::new);
