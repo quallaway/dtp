@@ -20,6 +20,7 @@ public enum PlayerUpgrade {
     BARRIER("barrier", Kind.MODULE),
     AREA_MINING("area_mining", Kind.MODULE),
     UPDRAFT("updraft", Kind.MODULE),
+    EXPEDITION("expedition", Kind.MODULE),
     DASH("dash", Kind.SKILL),
     DOUBLE_JUMP("double_jump", Kind.SKILL),
     GUARD("guard", Kind.SKILL),

@@ -47,10 +47,15 @@ public final class Nearby {
                 }
             }
         }
-        found.sort(Comparator.<DtpStorage.Found>comparingDouble(f -> f.pos().distSqr(center))
+        found.sort(byDistance(center));
+        return found;
+    }
+
+    /** Nächste zuerst, bei gleichem Abstand nach Koordinaten. */
+    public static Comparator<DtpStorage.Found> byDistance(BlockPos center) {
+        return Comparator.<DtpStorage.Found>comparingDouble(f -> f.pos().distSqr(center))
                 .thenComparingInt(f -> f.pos().getX())
                 .thenComparingInt(f -> f.pos().getY())
-                .thenComparingInt(f -> f.pos().getZ()));
-        return found;
+                .thenComparingInt(f -> f.pos().getZ());
     }
 }

@@ -279,10 +279,21 @@ public final class MarketEvents {
      * Plant das nächste Ereignis mit voller Wartezeit: erst den Typ würfeln, dann das Ziel. Eine Schnelle Erholung
      * gilt allen Waren und verbraucht weder die Warteschlange noch eine Gruppe der Reihum-Auslosung. Ein neuer Zyklus
      * gibt die Verkürzung durch einen Wither wieder frei ({@link #onWitherKilled}).
+     *
+     * Zwei Schnelle Erholungen folgen nie direkt aufeinander: War das gerade ausgelöste Ereignis eine, oder läuft
+     * noch eine, wird das nächste ein Nachfrageschub.
      */
     private static void schedule(MinecraftServer server, MarketData data) {
-        schedule(server, data, DtpConfig.EVENT_INTERVAL_MINUTES.get() * 60L, rollType(server));
+        Type type = recoveryBlocked(data) ? Type.DEMAND_SURGE : rollType(server);
+        schedule(server, data, DtpConfig.EVENT_INTERVAL_MINUTES.get() * 60L, type);
         data.setWitherCounted(false);
+    }
+
+    /** Das zuletzt geplante Ereignis war eine Schnelle Erholung, oder eine läuft noch. */
+    static boolean recoveryBlocked(MarketData data) {
+        String recovery = Type.FAST_RECOVERY.id();
+        return data.eventScheduled() && data.eventType().equals(recovery)
+                || data.running().stream().anyMatch(e -> e.type().equals(recovery));
     }
 
     /** Plant ein Ereignis dieses Typs mit dieser Wartezeit. Ohne freie Gruppe wird ein Schub zur Schnellen Erholung. */

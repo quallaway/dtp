@@ -12,6 +12,8 @@ import net.minecraft.world.item.Items;
  */
 public enum ServerUpgrade {
     BORDER("border"),
+    // Hebt die Grenze auf; eigenes Feld rechts vom Grenzradius, setzt dessen letzte Stufe voraus.
+    BORDER_REMOVAL("border_removal"),
     CONTRACT_SLOTS("contract_slots"),
     CONTRACT_TIER("contract_tier"),
     PRICE_STABILITY("price_stability"),
@@ -29,16 +31,16 @@ public enum ServerUpgrade {
     // Eigene Beacon-Effekte ohne Vanilla-Statuseffekt: wirken über Events im Radius (siehe AnimalHusbandry, Farming).
     // Landwirtschaft: Trampelschutz, Pflanzenwachstum. Hieß bis WorldProgress-Version 3 effect_breeding.
     EFFECT_AGRICULTURE("effect_agriculture", Items.WHEAT),
-    // Stallmeister: Zuchtpause, Fohlen, Reittiere, Straßenbonus. Bis WorldProgress-Version 4 effect_horse_breeding
+    // Stallmeister: Zuchtpause, Fohlen, Reittiere. Bis WorldProgress-Version 4 effect_horse_breeding
     // (plus effect_roads, das darin aufgegangen ist).
     EFFECT_STABLEMASTER("effect_stablemaster", Items.SADDLE),
     EFFECT_BEEKEEPING("effect_beekeeping", Items.HONEYCOMB),
-    // Bauen und Expedition (siehe BuilderEffects, Rebuild, ExpeditionPrep).
+    // Bauen und Unterwegs (siehe BuilderEffects, Rebuild). Die Expeditionsvorbereitung (effect_expedition) ist seit
+    // WorldProgress-Version 7 das Spieler-Modul PlayerUpgrade.EXPEDITION.
     // Baumeister: Reichweite und Rückbau (bis WorldProgress-Version 4 eigener Effekt effect_rebuild).
     EFFECT_BUILDER("effect_builder", Items.SCAFFOLDING),
     EFFECT_FEATHER_FALL("effect_feather_fall", Items.FEATHER),
     EFFECT_QUIET_NIGHTS("effect_quiet_nights", Items.PHANTOM_MEMBRANE),
-    EFFECT_EXPEDITION("effect_expedition", Items.BREWING_STAND),
     // Server-Upgrades ohne Slot. Weltweit, ohne Ort: Griefing (ServerRules) und Meisterschmied (AnvilCap).
     // Im Beacon-Gebiet (BeaconLogic.inBeaconArea: Hauptbeacon und jeder Neben-Beacon, ohne Auswahl): Ofentempo
     // (ServerUpgradeValue mit "local") und Mending-Aura (BeaconLogic.applyMendingAura).

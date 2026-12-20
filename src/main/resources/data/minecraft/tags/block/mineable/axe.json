@@ -5,6 +5,7 @@
     "dtp:bulletin_board",
     "dtp:statistics_board",
     "dtp:upgrade_table",
-    "dtp:repair_station"
+    "dtp:repair_station",
+    "dtp:milking_stand"
   ]
 }

@@ -6,7 +6,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -25,7 +24,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.happyghast.HappyGhast;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -40,19 +38,16 @@ import dev.dtp.upgrade.ServerUpgrade;
 
 /**
  * Beacon-Effekte mit Attribut- und Fallwirkung (docs/21-beacon-effekte.md): Baumeister-Reichweite, Federfall, Ruhige
- * Nächte und der Reittier-Teil des Stallmeisters (Reittempo, Fallschutz, Straßenbonus, Ruhe nach dem Absteigen). Attribut-Wirkungen laufen alle
+ * Nächte und der Reittier-Teil des Stallmeisters (Reittempo, Fallschutz, Ruhe nach dem Absteigen). Attribut-Wirkungen laufen alle
  * 10 Ticks über die Spieler (nie über Blöcke oder Tiere im Radius); alles andere hängt an Events, die ohnehin feuern.
  * Der Rückbau des Baumeisters steht in {@link Rebuild}, die Zucht des Stallmeisters in {@link AnimalHusbandry}.
  */
 @EventBusSubscriber(modid = Dtp.MODID)
 public final class BuilderEffects {
-    /** Blöcke, auf denen der Straßenbonus des Stallmeisters wirkt. Standard: Trampelpfad, Kies, Grobe Erde, Wurzelerde; per Datapack änderbar. */
-    public static final TagKey<Block> ROAD = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Dtp.MODID, "road"));
     /** Reittiere des Stallmeisters: Tempo beim Lenken, kein Fallschaden. Per Datapack erweiterbar, etwa um Mod-Reittiere. */
     public static final TagKey<EntityType<?>> MOUNTS = TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Dtp.MODID, "mounts"));
 
     public static final Identifier BUILDER_ID = Identifier.fromNamespaceAndPath(Dtp.MODID, "beacon_builder");
-    public static final Identifier ROAD_ID = Identifier.fromNamespaceAndPath(Dtp.MODID, "beacon_road");
     public static final Identifier MOUNT_ID = Identifier.fromNamespaceAndPath(Dtp.MODID, "beacon_mount");
     public static final Identifier REST_ID = Identifier.fromNamespaceAndPath(Dtp.MODID, "beacon_mount_rest");
 
@@ -72,9 +67,7 @@ public final class BuilderEffects {
         }
         for (LivingEntity mount : Set.copyOf(RIDDEN)) {
             if (!ridden.contains(mount)) {
-                Holder<Attribute> speed = speedAttribute(mount);
-                setModifier(mount, speed, ROAD_ID, 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-                setModifier(mount, speed, MOUNT_ID, 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+                setModifier(mount, speedAttribute(mount), MOUNT_ID, 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
                 RIDDEN.remove(mount);
             }
         }
@@ -124,28 +117,13 @@ public final class BuilderEffects {
         setModifier(player, Attributes.BLOCK_INTERACTION_RANGE, BUILDER_ID, builder ? DtpConfig.BUILDER_REACH.get() : 0,
                 AttributeModifier.Operation.ADD_VALUE);
 
-        double road = DtpConfig.ROAD_SPEED_BONUS.get() / 100.0;
-        Entity vehicle = player.getVehicle();
-        if (vehicle instanceof LivingEntity mount && isMount(mount) && mount.getControllingPassenger() == player) {
-            // Beim Reiten zählt der Boden unter dem Tier; der Spieler selbst bekommt nichts.
-            setModifier(player, Attributes.MOVEMENT_SPEED, ROAD_ID, 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-            Holder<Attribute> speed = speedAttribute(mount);
+        if (player.getVehicle() instanceof LivingEntity mount && isMount(mount) && mount.getControllingPassenger() == player) {
             boolean stable = BeaconLogic.effectAt(level, mount.blockPosition(), ServerUpgrade.EFFECT_STABLEMASTER);
-            setModifier(mount, speed, ROAD_ID, onRoad(mount) ? road : 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-            setModifier(mount, speed, MOUNT_ID, stable ? DtpConfig.MOUNT_SPEED_BONUS.get() / 100.0 : 0,
+            setModifier(mount, speedAttribute(mount), MOUNT_ID, stable ? DtpConfig.MOUNT_SPEED_BONUS.get() / 100.0 : 0,
                     AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
             RIDDEN.add(mount);
             ridden.add(mount);
-        } else {
-            setModifier(player, Attributes.MOVEMENT_SPEED, ROAD_ID, vehicle == null && onRoad(player) ? road : 0,
-                    AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         }
-    }
-
-    /** Steht das Wesen auf einem Straßenblock, an dem der Stallmeister wirkt? Trampelpfad ist niedriger: getOnPos trifft ihn selbst. */
-    public static boolean onRoad(LivingEntity entity) {
-        BlockPos on = entity.getOnPos();
-        return entity.level().getBlockState(on).is(ROAD) && BeaconLogic.effectAt(entity.level(), on, ServerUpgrade.EFFECT_STABLEMASTER);
     }
 
     /** Ein Reittier des Stallmeisters (Tag {@code dtp:mounts}). */

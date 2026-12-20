@@ -1,6 +1,6 @@
 # Legt zu einem Versions-Tag (v5.0.0) einen Release mit der Jar an.
-# Ablauf: Tag prüfen → bauen und testen (build.yml) → Release veröffentlichen.
-# Die Notizen erzeugt GitHub automatisch (--generate-notes).
+# Ablauf: Tag und Changelog prüfen → bauen und testen (build.yml) → Release veröffentlichen.
+# Der Release-Text ist der Abschnitt "## [X.Y.Z]" aus CHANGELOG.md; fehlt er, bricht der Release ab.
 name: Release
 
 on:
@@ -28,6 +28,44 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      # Nur CHANGELOG.md auschecken; der Rest wird hier nicht gebraucht.
+      - name: Checkout changelog
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
+
+      # Schneidet den Abschnitt "## [X.Y.Z]" (bis zur nächsten "## "-Überschrift) heraus.
+      # Die Version wird wörtlich verglichen, nicht als Regex (Punkte, "+" in Build-Metadaten).
+      - name: Extract changelog
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [ ! -f CHANGELOG.md ]; then
+            echo "::error::CHANGELOG.md fehlt im Repository."
+            exit 1
+          fi
+          awk -v head="## [$VERSION]" '
+            /^## / { if (found) exit; if (index($0, head) == 1) { found = 1; next } }
+            /^\[[^]]+\]: / { if (found) exit }
+            found { print }
+          ' CHANGELOG.md \
+            | sed -e '/./,$!d' \
+            | sed -e ':a' -e '/^\n*$/{$d;N;ba' -e '}' > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error file=CHANGELOG.md::Kein Abschnitt \"## [$VERSION]\" mit Inhalt in CHANGELOG.md."
+            exit 1
+          fi
+          cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload release notes
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: release-notes.md
+          if-no-files-found: error
+          retention-days: 14
+
   test:
     needs: check
     uses: ./.github/workflows/build.yml
@@ -46,6 +84,12 @@ jobs:
           name: dtp-jar
           path: dist
 
+      - name: Download release notes
+        uses: actions/download-artifact@v8
+        with:
+          name: release-notes
+          path: notes
+
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -55,4 +99,4 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --verify-tag \
             --title "DTP $VERSION" \
-            --generate-notes
+            --notes-file notes/release-notes.md

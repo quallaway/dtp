@@ -307,7 +307,7 @@ public final class DtpCommands {
         }
         int level = IntegerArgumentType.getInteger(ctx, "level");
         WorldProgress.get(ctx.getSource().getServer()).setLevel(upgrade, level);
-        if (upgrade == ServerUpgrade.BORDER) {
+        if (upgrade == ServerUpgrade.BORDER || upgrade == ServerUpgrade.BORDER_REMOVAL) {
             BeaconLogic.applyBorder(ctx.getSource().getServer());
         }
         return feedback(ctx, Component.translatable("dtp.command.upgrade_set", Component.translatable(upgrade.translationKey()), level));

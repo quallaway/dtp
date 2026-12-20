@@ -22,6 +22,7 @@ import dev.dtp.guide.GuideItem;
 import dev.dtp.contraband.EndlessTorchItem;
 import dev.dtp.contraband.FireExtinguisherItem;
 import dev.dtp.contraband.GunItem;
+import dev.dtp.contraband.JetpackItem;
 import dev.dtp.contraband.OozingRodItem;
 import dev.dtp.contraband.PocketMoneyPouchItem;
 import dev.dtp.contraband.SpawnWandItem;
@@ -45,6 +46,8 @@ public final class ModItems {
 
     public static final DeferredItem<BlockItem> MARKET_STAND = ITEMS.registerSimpleBlockItem(ModBlocks.MARKET_STAND);
     public static final DeferredItem<BlockItem> TRADE_CHEST = ITEMS.registerSimpleBlockItem(ModBlocks.TRADE_CHEST);
+    public static final DeferredItem<BlockItem> MARKET_RAIL = ITEMS.registerSimpleBlockItem(ModBlocks.MARKET_RAIL);
+    public static final DeferredItem<BlockItem> MARKET_SWITCH = ITEMS.registerSimpleBlockItem(ModBlocks.MARKET_SWITCH);
     public static final DeferredItem<BlockItem> BULLETIN_BOARD = ITEMS.registerSimpleBlockItem(ModBlocks.BULLETIN_BOARD);
     public static final DeferredItem<BlockItem> STATISTICS_BOARD = ITEMS.registerSimpleBlockItem(ModBlocks.STATISTICS_BOARD);
     public static final DeferredItem<BlockItem> UPGRADE_TABLE = ITEMS.registerSimpleBlockItem(ModBlocks.UPGRADE_TABLE);
@@ -54,6 +57,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> DEPOSIT_CHEST = ITEMS.registerSimpleBlockItem(ModBlocks.DEPOSIT_CHEST);
     public static final DeferredItem<BlockItem> MARKET_SCALE = ITEMS.registerSimpleBlockItem(ModBlocks.MARKET_SCALE);
     public static final DeferredItem<BlockItem> RECYCLER = ITEMS.registerSimpleBlockItem(ModBlocks.RECYCLER);
+    public static final DeferredItem<BlockItem> MILKING_STAND = ITEMS.registerSimpleBlockItem(ModBlocks.MILKING_STAND);
     public static final DeferredItem<BlockItem> BEACON = ITEMS.registerSimpleBlockItem(ModBlocks.BEACON, p -> p.rarity(Rarity.EPIC));
     public static final DeferredItem<BlockItem> RELAY_BEACON = ITEMS.registerSimpleBlockItem(ModBlocks.RELAY_BEACON, p -> p.rarity(Rarity.RARE));
     public static final DeferredItem<BlockItem> CHUNK_LOADER = ITEMS.registerSimpleBlockItem(ModBlocks.CHUNK_LOADER, p -> p.rarity(Rarity.RARE));
@@ -90,6 +94,8 @@ public final class ModItems {
             p -> p.rarity(Rarity.RARE));
     public static final DeferredItem<EndlessTorchItem> ENDLESS_TORCH = ITEMS.registerItem("endless_torch", EndlessTorchItem::new,
             p -> p.rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<JetpackItem> JETPACK = ITEMS.registerItem("jetpack", JetpackItem::new,
+            p -> p.rarity(Rarity.UNCOMMON));
 
     // --- Verbrauchsgegenstände vom Händler (kein Contraband): stapelbar, ein Erfolg verbraucht ein Stück ---
 
@@ -107,6 +113,8 @@ public final class ModItems {
                 output.accept(GUIDE.get());
                 output.accept(MARKET_STAND.get());
                 output.accept(TRADE_CHEST.get());
+                output.accept(MARKET_RAIL.get());
+                output.accept(MARKET_SWITCH.get());
                 output.accept(BULLETIN_BOARD.get());
                 output.accept(STATISTICS_BOARD.get());
                 output.accept(UPGRADE_TABLE.get());
@@ -116,6 +124,7 @@ public final class ModItems {
                 output.accept(DEPOSIT_CHEST.get());
                 output.accept(MARKET_SCALE.get());
                 output.accept(RECYCLER.get());
+                output.accept(MILKING_STAND.get());
                 output.accept(BEACON.get());
                 output.accept(RELAY_BEACON.get());
                 output.accept(CHUNK_LOADER.get());
@@ -127,6 +136,7 @@ public final class ModItems {
                 output.accept(POCKET_MONEY_POUCH.get());
                 output.accept(GUN.get());
                 output.accept(ENDLESS_TORCH.get());
+                output.accept(JETPACK.get());
                 output.accept(AMETHYST_CATALYST.get());
                 output.accept(RAIN_CATALYST.get());
                 output.accept(RETURN_SCROLL.get());

@@ -1,5 +1,5 @@
 {
-  "max_level": 11,
+  "max_level": 10,
   "costs": [
     2000,
     4000,
@@ -10,8 +10,7 @@
     45000,
     65000,
     90000,
-    125000,
-    500000
+    125000
   ],
   "tab": "world",
   "icon": "minecraft:compass",

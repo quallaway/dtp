@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "src/main/resources/assets/dtp/textures/item")
 SLOT_ICON = os.path.join(ROOT, "src/main/resources/assets/dtp/textures/gui/sprites/container/slot/silver_pouch.png")
 TALER_SLOT_ICON = os.path.join(ROOT, "src/main/resources/assets/dtp/textures/gui/sprites/container/slot/taler.png")
+MOD_LOGO = os.path.join(ROOT, "src/main/resources/dtp_logo.png")  # logoFile in neoforge.mods.toml
 
 # --- Rampen: Glanz, hell, mittel, dunkel, Kontur ------------------------------------------------------
 COPPER = ["#F2A57E", "#DE7C52", "#BC5B39", "#8E4027", "#5C2817"]
@@ -373,6 +374,24 @@ WATCH_BELL = [          # Rampe 1-5: Bronze, Griff Dunkeleiche, rote Schlaufe
     ".55555JJ55555...",
     "......JJ........",
 ]
+JETPACK = [             # Rampe 1-5: Kupfer (zwei Tanks), 6-0: Eisen (Trageplatte, Bänder); Düsen mit Dampf
+    "................",
+    "...555....555...",
+    "..51225..51225..",
+    "..512350051235..",
+    "..512357851235..",
+    "..077807807780..",
+    "..512357851235..",
+    "..513358951335..",
+    "..523358952335..",
+    "..077808907780..",
+    "..523450052345..",
+    "..53445..53445..",
+    "...KJK....KJK...",
+    "....k......k....",
+    "...cCc....cCc...",
+    "..C.c.C..C.c.C..",
+]
 STONE = [               # gemeinsame, facettierte Steinform der Katalysatoren
     "................",
     ".......55.......",
@@ -485,6 +504,7 @@ def build():
     T["contraband_crate"] = paint(crate(SYM_UNKNOWN), SPRUCE)
     T["fire_extinguisher"] = paint(FIRE_EXTINGUISHER, RED)
     T["endless_torch"] = paint(ENDLESS_TORCH, OAK)
+    T["jetpack"] = paint(JETPACK, COPPER, IRON)
     T["oozing_rod"] = paint(OOZING_ROD, SPRUCE, SLIME)
     T["spawn_wand"] = paint(SPAWN_WAND, SPRUCE)
     T["pocket_money_pouch"] = paint(POCKET_MONEY, LEATHER, GOLD)
@@ -512,6 +532,13 @@ def slot_icon(rows=None, dark="50"):
                 line.append((178, 178, 178, 200))
         out.append(line)
     return out
+
+
+def mod_logo(coin, k=16):
+    """Mod-Logo für Prism und den Mods-Bildschirm: der Gold-Taler, auf die Münze (Zeilen/Spalten 2-13) zugeschnitten
+    und pixelgenau um k vergrößert (logoBlur=false im neoforge.mods.toml hält die Kanten scharf)."""
+    crop = [row[2:14] for row in coin[2:14]]
+    return [[p for p in row for _ in range(k)] for row in crop for _ in range(k)]
 
 
 def preview(T, path, k=8):
@@ -559,6 +586,8 @@ def main():
         print("Slot-Symbol:", SLOT_ICON)
         write_png(TALER_SLOT_ICON, slot_icon(COIN, "54"))
         print("Slot-Symbol:", TALER_SLOT_ICON)
+        write_png(MOD_LOGO, mod_logo(T["gold_taler"]))
+        print("Mod-Logo:", MOD_LOGO)
     if args.preview:
         preview(T, args.preview)
         print("Vorschau:", args.preview)

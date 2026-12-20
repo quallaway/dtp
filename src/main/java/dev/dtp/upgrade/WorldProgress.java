@@ -59,8 +59,12 @@ public class WorldProgress extends SavedData {
      * Version 5: Beacon-Effekte zusammengelegt. {@code effect_horse_breeding} heißt {@code effect_stablemaster},
      * {@code effect_roads} geht im Stallmeister auf, {@code effect_rebuild} im Baumeister ({@code effect_builder}). Wer
      * einen Teil besaß, besitzt den zusammengelegten Effekt; doppelte Einträge in Auswahl und Neben-Beacons entfallen.
+     * Version 6: Das Aufheben der Grenze ist ein eigenes Upgrade. Grenzradius Stufe 11 wird zu Stufe 10 plus
+     * {@code border_removal} Stufe 1.
+     * Version 7: Der Beacon-Effekt Expeditionsvorbereitung ({@code effect_expedition}) ist jetzt ein Spieler-Modul. Die
+     * ID entfällt ersatzlos aus gekauften Upgrades, aktiven Effekten und der Auswahl der Neben-Beacons.
      */
-    public static final Codec<WorldProgress> CODEC = Versioned.codec(5, INNER, List.of(new Versioned.Step() {
+    public static final Codec<WorldProgress> CODEC = Versioned.codec(7, INNER, List.of(new Versioned.Step() {
         @Override
         public <T> Dynamic<T> migrate(Dynamic<T> data) {
             return data;
@@ -81,7 +85,28 @@ public class WorldProgress extends SavedData {
             Dynamic<T> renamed = renameUpgrade(data, "effect_horse_breeding", "effect_stablemaster");
             return mergeUpgrade(mergeUpgrade(renamed, "effect_roads", "effect_stablemaster"), "effect_rebuild", "effect_builder");
         }
+    }, new Versioned.Step() {
+        @Override
+        public <T> Dynamic<T> migrate(Dynamic<T> data) {
+            return splitBorderRemoval(data);
+        }
+    }, new Versioned.Step() {
+        @Override
+        public <T> Dynamic<T> migrate(Dynamic<T> data) {
+            return removeUpgrade(data, "effect_expedition");
+        }
     }));
+
+    /** Version 6: Grenzradius über Stufe 10 heißt aufgehobene Grenze, als eigenes Upgrade {@code border_removal}. */
+    static <T> Dynamic<T> splitBorderRemoval(Dynamic<T> data) {
+        return data.update("upgrades", upgrades -> {
+            int border = upgrades.get("border").asInt(0);
+            if (border <= 10) {
+                return upgrades;
+            }
+            return upgrades.set("border", upgrades.createInt(10)).set("border_removal", upgrades.createInt(1));
+        });
+    }
 
     /**
      * Legt eine Upgrade-ID in eine andere zusammen: Die Stufe von {@code into} ist danach die höhere der beiden, in
@@ -93,6 +118,19 @@ public class WorldProgress extends SavedData {
                 .update("active_effects", ids -> distinct(renameInList(ids, from, into)))
                 .update("relays", relays -> relays.createList(relays.asStream()
                         .map(relay -> relay.update("effects", ids -> distinct(renameInList(ids, from, into))))));
+    }
+
+    /** Entfernt eine Upgrade-ID ersatzlos: Stufe, aktive Effekte und Auswahl der Neben-Beacons. */
+    static <T> Dynamic<T> removeUpgrade(Dynamic<T> data, String id) {
+        return data
+                .update("upgrades", upgrades -> upgrades.remove(id))
+                .update("active_effects", ids -> removeFromList(ids, id))
+                .update("relays", relays -> relays.createList(relays.asStream()
+                        .map(relay -> relay.update("effects", ids -> removeFromList(ids, id)))));
+    }
+
+    private static <T> Dynamic<T> removeFromList(Dynamic<T> ids, String id) {
+        return ids.createList(ids.asStream().filter(entry -> !id.equals(entry.asString(null))));
     }
 
     private static <T> Dynamic<T> mergeKey(Dynamic<T> map, String from, String into) {
@@ -205,7 +243,7 @@ public class WorldProgress extends SavedData {
     }
 
     public boolean borderRemoved() {
-        return level(ServerUpgrade.BORDER) >= DtpConfig.RADIUS_CHUNKS.get().size();
+        return level(ServerUpgrade.BORDER_REMOVAL) >= 1;
     }
 
     /** Liegt die Position (Oberwelt) im Territorium? Vor dem Start gibt es kein Territorium. */

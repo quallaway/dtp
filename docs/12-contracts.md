@@ -177,10 +177,11 @@ Stufe 3 soll nicht nur mehr vom Gleichen fordern. Etwa die Hälfte der Auswahl (
 | Getrockneter Seetangblock | 9 Seetang, Brennstoff | ≈ 7,4 | 656–1.232 | 20,4 |
 | TNT | 5 Schwarzpulver, 4 Sand | ≈ 224 | 20–40 | 616 |
 
+- **Milch automatisieren:** Vanilla-Dispenser melken nicht. Der [Melkstand](22-melkstand.md) tut es, mit Abklingzeit pro Kuh – für den Kuchen braucht es also eine Kuhherde mit Trichterkette.
 - **Zutatenwert** = Summe der Basiswerte der Zutaten. Ohne Listenpreis geschätzt: Milch 5 je Eimer, Sand 1, Schüssel und Brennstoff zusammen etwa 1–2, Brennstoff für ein einzelnes Schmelzgut etwa 0,5.
 - **Menge** = 7.000 / Zutatenwert ± 30 %, **Lohn** = Zutatenwert × 2,75 — wie jede Stufe-3-Ware (`contracts.tierValue` und `contracts.rewardMultiplier` von Stufe 3).
 - **¹ Nicht stapelbar:** Jedes Stück belegt einen Platz. Die Menge ist deshalb auf höchstens 160 begrenzt (96–160, wo die Formel mehr ergäbe), und je Stück kommt ein **Logistikzuschlag von 50 Talern** hinzu. Billige Suppen bleiben so kleine Aufträge, teure Waren wie die Lore folgen der Formel.
-- **Händlerware zählt nicht.** Kuchen, Brot, Kürbiskuchen, Kekse, Kaninchenragout und Goldene Karotten verkaufen Dorfbewohner; diese Exemplare sind als [Händlerware](10-markt.md#händlerware) markiert. Gefordert werden nur Waren, die sich weder durch Platzieren und Abbauen noch über Zutaten vom Dorfbewohner waschen lassen. Deshalb fehlen etwa der verzierte Krug (Ziegel vom Maurer), Laterne und Bücherregal (Bibliothekar). Der GameTest `merchant_goods_pool` prüft den ganzen Pool.
+- **Händlerware zählt nicht.** Kuchen, Brot, Kürbiskuchen, Kekse, Kaninchenragout und Goldene Karotten verkaufen Dorfbewohner; diese Exemplare sind als [Händlerware](10-markt.md#händlerware) markiert. Gefordert werden nur Waren, die sich weder durch Platzieren und Abbauen noch über markierte Zutaten vom Dorfbewohner waschen lassen. Deshalb fehlen etwa der verzierte Krug (Ziegel vom Maurer), Laterne und Bücherregal (Bibliothekar). Der GameTest `merchant_goods_pool` prüft den ganzen Pool.
 - **² Bewusste Ausnahme:** Den Apfel für den Goldenen Apfel verkauft auch der Bauer. Er macht aber nur 71 von 750 Talern Zutatenwert aus, der Rest sind 8 Goldbarren. Gekaufte Äpfel sparen also höchstens 9 % ein; der Test führt den Goldenen Apfel deshalb unter den hingenommenen Waren.
 
 **Pflege:** Ändern sich Basiswerte oder `contracts.tierValue`, Menge und Lohn nach den Formeln oben neu rechnen.
@@ -289,16 +290,17 @@ Die Wertetabelle steht auf oberster Ebene unter `enchantments` und gilt für all
 
 | Gruppe | Verzauberungen | Wert |
 |---|---|---|
-| Standard | Atmung, Wasseraffinität, Dornen, Flamme, Schlag, Feuerschutz | 3.000 |
-| | Explosionsschutz, Projektilschutz | 3.500 |
-| | Haltbarkeit, Unendlichkeit, Behutsamkeit | 4.000 |
-| Gefragt | Federfall, Tiefenläufer, Köder, Glück des Meeres, Treue, Harpune | 5.000 |
-| | Schutz, Stärke, Sog, Entladung | 6.000 |
-| Kernwerkzeug | Effizienz, Schärfe, Dichte | 7.000 |
-| | Glück, Plünderung, Durchbruch | 8.000 |
-| Schatz, nicht am Zaubertisch | Frostläufer | 10.000 |
+| Standard | Atmung, Wasseraffinität, Dornen, Flamme, Feuerschutz, Explosionsschutz, Projektilschutz | 4.000 |
+| | Haltbarkeit, Schlag, Harpune | 5.000 |
+| | Unendlichkeit, Behutsamkeit, Entladung | 6.000 |
+| Gefragt | Tiefenläufer, Stärke, Köder, Glück des Meeres | 7.000 |
+| | Schutz, Treue, Sog, Effizienz, Dichte, Durchbruch | 8.000 |
+| Kernwerkzeug | Federfall, Schärfe, Glück, Frostläufer | 10.000 |
+| | Plünderung | 12.000 |
 | Struktur, nicht farmbar | Seelenläufer | 15.000 |
 | | Huschen, Windstoß | 18.000 |
+
+**Rüstung würfelt zuerst einen Schutz-Typ** (Schutz, Feuer-, Explosions- oder Projektilschutz, Tag `#minecraft:exclusive_set/armor`), danach werden die übrigen Plätze wie gewohnt aufgefüllt. Ohne diesen Vorrang landeten Dornen und Haltbarkeit fast immer im Contract, weil sie zu allem passen, die Schutz-Typen sich aber gegenseitig ausschließen. Bücher würfeln frei. Brustpanzer gibt es nur mit 2 Verzauberungen: Bei 3 bliebe nur Schutz + Dornen + Haltbarkeit.
 
 ### Die Stufe-4-Vorlagen
 
@@ -317,12 +319,12 @@ Richtwert für den Grundwert: Materialwert (Diamant 707, Netherite-Barren ≈ 21
 | Elytra | 2 gewürfelt (praktisch Haltbarkeit + Reparatur) | 1 | 1 | 230.000 + Werte |
 | Streitkolben | 2 / 3 gewürfelt | 1 | je 1 | 120.000 / 150.000 + Werte |
 | Diamanthelm | 2 / 3 gewürfelt | 1 | je 1 | 50.000 / 55.000 + Werte |
-| Diamantbrustpanzer | 2 / 3 gewürfelt | 1 | je 1 | 60.000 / 65.000 + Werte |
+| Diamantbrustpanzer | 2 gewürfelt | 1 | 1 | 60.000 + Werte |
 | Diamanthose | 2 / 3 gewürfelt | 1 | je 1 | 55.000 / 60.000 + Werte |
 | Diamantstiefel | 2 / 3 gewürfelt | 1 | je 1 | 50.000 / 55.000 + Werte |
 | Netheritehelm | – | 1 | 1 | 150.000 |
 | Netheritehelm | 2 / 3 gewürfelt | 1 | je 1 | 150.000 / 160.000 + Werte |
-| Netheritebrustpanzer | 2 / 3 gewürfelt | 1 | je 1 | 170.000 / 180.000 + Werte |
+| Netheritebrustpanzer | 2 gewürfelt | 1 | 1 | 170.000 + Werte |
 | Netheritehose | 2 / 3 gewürfelt | 1 | je 1 | 160.000 / 170.000 + Werte |
 | Netheritestiefel | 2 / 3 gewürfelt | 1 | je 1 | 150.000 / 160.000 + Werte |
 
@@ -354,6 +356,7 @@ Es gibt **kein manuelles oder bezahltes Neuwürfeln** und kein Ablehnen. Passt g
 - **Frei:** Die übrigen Plätze werden ausgewürfelt, von der höchsten freigeschalteten Stufe abwärts je ein Wurf mit `contracts.tierChance` (40 % / 20 % / 10 % für Stufe 2 / 3 / 4). Schlagen alle fehl, wird es Stufe 1. Fehlende Einträge übernehmen den letzten Wert der Liste. Das Server-Upgrade **Contract-Qualität** (`contract_quality`) hebt jede dieser Chancen je Stufe um `contracts.tierChancePerLevel` (5 Prozentpunkte) an, höchstens auf 100 %.
 - **Ausweichen:** Gibt es für eine Stufe keine freie Vorlage mehr, rückt eine andere freigeschaltete Stufe nach.
 - **Vielfalt:** Zwei Angebote fordern nie dasselbe, auch nicht in verschiedenen Stufen.
+- **Keine Wiederholung (Beutel mit Losen):** Jede Stufe zieht aus ihrem **eigenen** Beutel. Jede Ware legt so viele **Lose** hinein, wie die Gewichte (`weight`) ihrer Vorlagen in dieser Stufe zusammen ergeben; Vorlagen mit demselben Schlüssel (etwa Diamanthelm mit 2 oder 3 gewürfelten Verzauberungen, die Holzstämme) teilen sich ihre Lose. Gezogen wird zuerst eine Ware nach ihren offenen Losen, dann unter ihren Vorlagen nach Gewicht. Eine Runde endet, wenn alle Lose der Stufe gezogen sind. So bleibt das Gewicht die Häufigkeit, ohne Durststrecken und Häufungen: In Stufe 4 hat eine Runde 37 Lose, das verzauberte Buch „beliebig“ (Gewicht 8) kommt darin achtmal, jede Rüstung einmal; die Tränke in Stufe 3 viermal. Die Stufen sind unabhängig: Zuerst bekommt ein Platz seine Stufe (garantierter Platz oder Stufenwurf), erst dann wird aus deren Beutel gezogen; keine Stufe wartet auf eine andere. Waren in mehreren Stufen (17 Vorlagen in Stufe 1 und 2, drei in 1–3) haben in jeder Stufe eigene Lose; gemerkt wird „Stufe|Ware“. Was im vorigen Aushang stand (auch angenommene Angebote), hängt nie direkt danach wieder aus, in keiner Stufe und auch nicht über die Rundengrenze. Diese Sperre hat Vorrang: Haben nur gerade gesperrte Waren noch Lose, zieht die Stufe ausnahmsweise frei nach Gewicht, und die gesperrte folgt danach. Neu freigeschaltete Vorlagen (etwa Tränke nach dem Nether) bringen ihre Lose sofort mit. Gespeichert im Aushang (`drawn_tickets`, `last_board`); GameTest `contract_no_repeat` über alle vier Stufen.
 - Das Ergebnis ist nach Stufe sortiert.
 
 Verteilung je freiem Platz bei allen 4 Stufen:
@@ -377,12 +380,12 @@ Contracts laufen über einen **eigenen Block**, getrennt vom Marktstand:
 
 - **Aushang** der offenen Angebote mit Forderung, Grundwert, aktuellem Wert und Restfrist
 - **Annahme** aus dieser Liste
-- **Lieferung** aus den Trade-Chests in Reichweite (`market.tradeChestRadius`, 2 Blöcke). Das Board hat kein eigenes Inventar. Die Kisten werden nacheinander geleert, bei Warengruppen auch gemischt, bis der Contract voll ist; Teillieferungen werden gutgeschrieben.
+- **Lieferung** aus den Trade-Chests und den Kistenloren auf [Marktgleis](10-markt.md#marktgleis) in Reichweite (`market.tradeChestRadius`, 2 Blöcke). Das Board hat kein eigenes Inventar. Die Lager werden nacheinander geleert, nächstes zuerst, bei Warengruppen auch gemischt, bis der Contract voll ist; Teillieferungen werden gutgeschrieben. Wird eine Lore dabei leer, fährt sie ab wie nach einem Verkauf.
 - **Belohnung** in die Einzahlkisten in Reichweite (`deposit.radius`, 2 Blöcke). Nur was dort keinen Platz findet, geht ins Inventar. Die Meldung erscheint zusätzlich im Chat.
 - **Abbruch** eines laufenden Contracts
 - **Flagge** auf dem Mast hinten rechts: Mast und Flagge fahren aus einem eisengefassten Schacht in der Oberseite, sobald der Aushang neu gewürfelt wurde und Angebote hängen (Rotation, Stufenkauf, Admin-Befehl), und fahren ganz in den Block zurück, sobald jemand dieses Board öffnet; eingeholt ist nur der Schacht zu sehen. Jedes Board merkt sich selbst, welche Rotation es zuletzt gezeigt hat; andere Boards bleiben gehisst, bis sie selbst geöffnet werden. Kein Ton, keine Meldung. Ein frisch gesetztes Board beginnt eingeholt. Damit die Flagge auch ohne Besuch steigt, prüft ein geladenes Board einmal pro Sekunde, ob die Rotation fällig ist.
 
-Verkauft wird am Marktstand, geliefert am Board, jeweils auf ausdrücklichen Knopfdruck und aus denselben Trade-Chests. Liefen beide über denselben Block, könnte ein falsch eingestellter Modus 2.000 Karotten verkaufen, die für einen Auftrag gedacht waren.
+Verkauft wird am Marktstand, geliefert am Board, jeweils auf ausdrücklichen Knopfdruck und aus denselben Lagern (Trade-Chests und Loren auf Marktgleis). Liefen beide über denselben Block, könnte ein falsch eingestellter Modus 2.000 Karotten verkaufen, die für einen Auftrag gedacht waren.
 
 **Contracts hängen am Territorium.** Ein Board außerhalb der Grenze, in einer anderen Dimension oder vor dem Setzen des Beacons ist **nur lesbar**: Annehmen und Liefern sind gesperrt, Abbrechen bleibt erlaubt. Sonst könnte sich eine Gruppe über Contracts finanzieren und den Beacon hinauszögern. Einen 5-%-Preis wie am Marktstand gibt es nicht: Die Belohnung entsteht erst beim Abschluss, ein Abschlag ließe sich durch Liefern draußen und Abschließen drinnen umgehen.
 

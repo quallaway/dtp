@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -34,10 +35,10 @@ import dev.dtp.Dtp;
  * im Quadrat und pflanzt nach; jede kostet 1 Haltbarkeit (Unbreaking wirkt wie üblich). Mehr Ertrag: Chance je reifer
  * Pflanze auf eine zweite Ernte — nur der Ertrag, kein zusätzliches Saatgut; gilt für die Flächenernte und für das
  * Abbauen mit der Hacke. Reif: Weizen, Karotten, Kartoffeln, Rote Bete (und andere {@link CropBlock}s), Netherwarze,
- * Kakao. Ein Klick auf Kakao erntet statt des waagrechten Quadrats eine senkrechte Wand an der Stammseite, nur Kakao
+ * Kakao, Süßbeerenbüsche (gepflückt, zurück auf Alter 1). Ein Klick auf Kakao erntet statt des waagrechten Quadrats eine senkrechte Wand an der Stammseite, nur Kakao
  * mit derselben Ausrichtung. Zuckerrohr und Kaktus erntet die Flächenernte als Säulen: alles über dem untersten Block
- * (beim Kaktus samt Blüte), 1 Haltbarkeit je Säule, ohne Mehr Ertrag. Alle Drops landen direkt im Inventar, was nicht
- * passt, fällt um den Spieler zu Boden.
+ * (beim Kaktus samt Blüte), 1 Haltbarkeit je Säule, ohne Mehr Ertrag. Alle Drops fallen dem Spieler vor die Füße
+ * und werden normal aufgehoben ({@link ItemMagnet#deliver}).
  */
 @EventBusSubscriber(modid = Dtp.MODID)
 public final class HoeHarvest {
@@ -51,6 +52,9 @@ public final class HoeHarvest {
         if (state.getBlock() instanceof CocoaBlock) {
             return state.getValue(CocoaBlock.AGE) == CocoaBlock.MAX_AGE;
         }
+        if (state.getBlock() instanceof SweetBerryBushBlock) {
+            return state.getValue(SweetBerryBushBlock.AGE) == SweetBerryBushBlock.MAX_AGE;
+        }
         return state.is(Blocks.NETHER_WART) && state.getValue(NetherWartBlock.AGE) == NetherWartBlock.MAX_AGE;
     }
 
@@ -61,6 +65,10 @@ public final class HoeHarvest {
         // Kakao behält seine Ausrichtung zum Stamm.
         if (state.getBlock() instanceof CocoaBlock) {
             return state.setValue(CocoaBlock.AGE, 0);
+        }
+        // Süßbeeren werden gepflückt wie in vanilla: Der Busch bleibt stehen und fällt auf Alter 1 zurück.
+        if (state.getBlock() instanceof SweetBerryBushBlock) {
+            return state.setValue(SweetBerryBushBlock.AGE, 1);
         }
         return state.setValue(NetherWartBlock.AGE, 0);
     }
@@ -101,7 +109,7 @@ public final class HoeHarvest {
      * Erntet alle reifen Pflanzen im Quadrat mit Halbmesser {@code radius} um {@code center} (gleiche Höhe) und pflanzt
      * nach. Ist {@code center} Kakao, steht das Quadrat senkrecht in der Ebene der Stammseite (Breite × Höhe), und
      * geerntet wird nur Kakao mit derselben Ausrichtung. Drops laufen über die Loot-Table mit Spieler und Hacke, Fortune
-     * greift also; sie landen direkt im Inventar. Zerbricht die Hacke, endet die Ernte. Gibt die Zahl der geernteten
+     * greift also; sie fallen dem Spieler vor die Füße. Zerbricht die Hacke, endet die Ernte. Gibt die Zahl der geernteten
      * Pflanzen zurück.
      */
     public static int harvest(ServerLevel level, Player player, BlockPos center, ItemStack hoe, InteractionHand hand, int radius) {
@@ -131,12 +139,13 @@ public final class HoeHarvest {
             }
             List<ItemStack> drops = new ArrayList<>(Block.getDrops(state, level, pos, null, player, hoe));
             drops.addAll(bonusDrops(drops, bonusChance, level.getRandom()));
-            takeOne(drops, state.getBlock().asItem());
+            if (!(state.getBlock() instanceof SweetBerryBushBlock)) {
+                takeOne(drops, state.getBlock().asItem());
+            }
             level.setBlock(pos, replanted(state), Block.UPDATE_ALL);
             level.levelEvent(2001, pos, Block.getId(state));
-            // Direkt ins Inventar: am Feld blieben die Items sonst verstreut liegen, an der Kakaoschote obendrein auf
-            // ihr. Was nicht passt, fällt um den Spieler zu Boden.
-            DirectDrops.giveAll(player, drops);
+            // Vor die Füße: am Feld blieben die Items sonst verstreut liegen, an der Kakaoschote obendrein auf ihr.
+            ItemMagnet.deliverAll(player, drops);
             hoe.hurtAndBreak(1, player, hand);
             harvested++;
         }
@@ -200,7 +209,7 @@ public final class HoeHarvest {
      * Erntet Zuckerrohr bzw. Kaktus im Quadrat mit Halbmesser {@code radius} um die angeklickte Säule: je Spalte alles
      * über dem untersten Block, der stehen bleibt und nachwächst. Die Basis einer Spalte darf bis zu einen Block höher
      * oder tiefer liegen als die der angeklickten. Nur dieselbe Pflanze wie angeklickt. Drops über die Loot-Table mit
-     * Spieler und Hacke, direkt ins Inventar; jede Säule kostet 1 Haltbarkeit, zerbricht die Hacke, endet die Ernte.
+     * Spieler und Hacke, vor die Füße des Spielers; jede Säule kostet 1 Haltbarkeit, zerbricht die Hacke, endet die Ernte.
      * Mehr Ertrag gilt nicht. Gibt die Zahl der geernteten Säulen zurück.
      */
     public static int harvestColumns(ServerLevel level, Player player, BlockPos center, ItemStack hoe, InteractionHand hand, int radius) {
@@ -236,7 +245,7 @@ public final class HoeHarvest {
                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 level.levelEvent(2001, pos, Block.getId(state));
             }
-            DirectDrops.giveAll(player, drops);
+            ItemMagnet.deliverAll(player, drops);
             hoe.hurtAndBreak(1, player, hand);
             harvested++;
         }

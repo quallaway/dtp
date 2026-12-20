@@ -69,7 +69,7 @@ Das Angebot ist reine Datenpack-Sache im Vanilla-Format von 26.3:
 
 Bezahlt wird in `wants` mit `dtp:silver_pouch`. Über 64 Beutel ginge es mit `additional_wants`. Eine unbekannte Item-ID bricht den Serverstart ab.
 
-Jeder Händler zieht aus jedem Set **2 Angebote**, zusammen also 6. Preise in Silberbeuteln:
+Jeder Händler zieht aus jedem Set **2 Angebote**, zusammen also 6. Gezogen wird gleichverteilt und ohne Beutel – Seltenes bleibt selten. Nur was der **vorige Händler** aus demselben Set anbot, ist für den nächsten gesperrt, solange danach noch genug übrig bleibt. Dasselbe Angebot kommt also nie zweimal hintereinander. Gespeichert in `BlackmarketData` (`last_offers`). Preise in Silberbeuteln:
 
 ### Set `crates`: Schmuggelkisten
 
@@ -81,7 +81,7 @@ Jeder Händler zieht aus jedem Set **2 Angebote**, zusammen also 6. Preise in Si
 | Schmuggelkiste: Biom-Pflanze | 1 | 3 |
 | Schmuggelkiste: Tier im Eimer | 2 | 3 |
 
-### Set `contraband`: die 7 Contraband-Items
+### Set `contraband`: die 8 Contraband-Items
 
 | Angebot | Preis | Vorrat |
 |---|---|---|
@@ -92,6 +92,7 @@ Jeder Händler zieht aus jedem Set **2 Angebote**, zusammen also 6. Preise in Si
 | Taschengeld-Beutel | 10 | 1 |
 | Gun | 16 | 1 |
 | Endlose Fackel | 6 | 1 |
+| Jetpack | 10 | 1 |
 
 Werte und Wirkung der Items: [Contraband](13-contraband.md#die-contraband-items). Einzelne Contraband-Items und Verbrauchsgegenstände liegen auch in Strukturkisten ([Fundorte](13-contraband.md#fundorte-strukturkisten)). Der Händler bleibt der einzige verlässliche Weg zu einem bestimmten Item.
 
@@ -118,6 +119,19 @@ Beispiel Herz des Meeres: Basiswert 3.122, Marktpreis höchstens 7.805, beim Hä
 
 ---
 
+## Gegenwehr
+
+Greift ein Spieler den Händler an, wehrt er sich:
+
+1. Er zieht die **Gun** (sichtbar in den verschränkten Armen) und handelt ab sofort nicht mehr.
+2. Er bleibt 1 Sekunde stehen und zielt auf den Angreifer.
+3. Er schießt einmal, mit Schaden und Reichweite aus der Gun-Datei (`data/dtp/dtp/contraband/gun.json`, 40 Schaden, Rüstung zählt). Getroffen wird das erste Wesen in der Schusslinie.
+4. Er rennt 10 Sekunden weg und verschwindet mit einer Rauchwolke.
+
+Weitere Treffer starten keine zweite Abfolge. Nur Spieler lösen sie aus; Zombies, die nachts Händler jagen, nicht. Phase und Angreifer werden gespeichert, ein Neuladen setzt die Abfolge fort. GameTest `blackmarket_trader_defense`.
+
+---
+
 ## Schmuggelkisten
 
 Eine Lootbox (`dtp:contraband_crate`). Was drin ist, zeigt sich erst beim Öffnen per Rechtsklick. Die Loot-Table steht in der Komponente `dtp:crate_loot`, den Namen setzt das Angebot über `minecraft:item_name`. Eine neue Sorte braucht also nur eine Loot-Table unter `data/dtp/loot_table/crate/` und ein Angebot, keinen Code.
@@ -136,7 +150,7 @@ Eine Lootbox (`dtp:contraband_crate`). Was drin ist, zeigt sich erst beim Öffne
 
 ## Technik
 
-- **`BlackmarketTrader`:** Unterklasse des Vanilla-Händlers. Füllt sein Angebot aus den drei Sets `dtp:blackmarket/crates`, `dtp:blackmarket/contraband`, `dtp:blackmarket/rare` und speichert seinen Ablaufzeitpunkt (`dtp_expires_at`).
+- **`BlackmarketTrader`:** Unterklasse des Vanilla-Händlers. Füllt sein Angebot aus den drei Sets `dtp:blackmarket/crates`, `dtp:blackmarket/contraband`, `dtp:blackmarket/rare` ohne die Angebote des vorigen Händlers, speichert seinen Ablaufzeitpunkt (`dtp_expires_at`) und die Gegenwehr (`dtp_defense_ticks`, `dtp_attacker`).
 - **`BlackmarketSpawner`:** Lockwirkung, Chance und Auftritt.
 - **`ContrabandCrateItem`:** die Schmuggelkiste.
-- **GameTests:** `blackmarket_chance`, `blackmarket_lure`, `blackmarket_offers`, `blackmarket_no_arbitrage`, `contraband_crate_open` ([Entwicklung und Test](71-entwicklung-und-test.md)).
+- **GameTests:** `blackmarket_chance`, `blackmarket_lure`, `blackmarket_offers` (auch: kein Contraband-Angebot zweimal hintereinander), `blackmarket_trader_defense`, `blackmarket_no_arbitrage`, `contraband_crate_open` ([Entwicklung und Test](71-entwicklung-und-test.md)).

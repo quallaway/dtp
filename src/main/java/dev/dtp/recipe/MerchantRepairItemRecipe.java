@@ -27,7 +27,7 @@ public class MerchantRepairItemRecipe extends RepairItemRecipe {
     public ItemStack assemble(CraftingInput input) {
         ItemStack result = super.assemble(input);
         if (input.items().stream().anyMatch(MerchantGoods::isMarked)) {
-            MerchantGoods.mark(result);
+            MerchantGoods.inherit(result);
         }
         return result;
     }

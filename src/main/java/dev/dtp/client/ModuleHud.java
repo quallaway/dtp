@@ -21,8 +21,8 @@ import dev.dtp.upgrade.PlayerUpgrades;
 import dev.dtp.upgrade.UpgradeIcon;
 
 /**
- * Anzeige unten links: je ausgerüstetes Modul mit Abklingzeit (der eine Skill, Barriere) ein Symbol. Goldener Rahmen = bereit,
- * grauer Rahmen mit Restsekunden darüber = Abklingzeit läuft. Ohne solche Module wird nichts gezeichnet.
+ * Anzeige unten links: je ausgerüstetes Modul ein Symbol. Goldener Rahmen = bereit (Module ohne Abklingzeit immer),
+ * grauer Rahmen mit Restsekunden darüber = Abklingzeit läuft. Ohne ausgerüstete Module und bei F1 wird nichts gezeichnet.
  */
 @EventBusSubscriber(modid = Dtp.MODID, value = Dist.CLIENT)
 public final class ModuleHud {
@@ -36,6 +36,9 @@ public final class ModuleHud {
      * nur der Server kennt — daher hier fest, passend zu den Standard-Dateien in data/dtp/dtp/player_upgrade.
      */
     private static final Map<PlayerUpgrade, UpgradeIcon> ICONS = new EnumMap<>(Map.of(
+            PlayerUpgrade.RUSH, UpgradeIcon.sprite(Identifier.withDefaultNamespace("mob_effect/speed")),
+            PlayerUpgrade.AREA_MINING, UpgradeIcon.item(Identifier.withDefaultNamespace("diamond_shovel")),
+            PlayerUpgrade.UPDRAFT, UpgradeIcon.item(Identifier.withDefaultNamespace("firework_rocket")),
             PlayerUpgrade.BARRIER, UpgradeIcon.sprite(Identifier.withDefaultNamespace("mob_effect/absorption")),
             PlayerUpgrade.DASH, UpgradeIcon.sprite(Identifier.fromNamespaceAndPath(Dtp.MODID, "upgrade/dash")),
             PlayerUpgrade.DOUBLE_JUMP, UpgradeIcon.sprite(Identifier.fromNamespaceAndPath(Dtp.MODID, "upgrade/double_jump")),
@@ -54,7 +57,8 @@ public final class ModuleHud {
     private static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || player.isSpectator()) {
+        // Mod-Layer bekommen in 26.3 die F1-Bedingung der vanilla Layer nicht mit.
+        if (player == null || player.isSpectator() || mc.gui.hud.isHidden()) {
             return;
         }
         int x = 4;

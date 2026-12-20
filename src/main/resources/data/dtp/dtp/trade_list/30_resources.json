@@ -13,6 +13,7 @@
     { "item": "minecraft:pointed_dripstone",                     "base": 9,       "h": 400,    "t": 4 },
     { "item": "minecraft:mud",                                   "base": 15,      "h": 400,    "t": 4 },
     { "item": "minecraft:cobblestone",                           "base": 2.11,    "h": 4000,   "t": 2 },
+    { "item": "minecraft:cobbled_deepslate",                     "base": 2.11,    "h": 4000,   "t": 2 },
     { "item": "minecraft:netherrack",                            "base": 2.11,    "h": 4000,   "t": 2 },
     { "item": "minecraft:obsidian",                              "base": 28.3,    "h": 100,    "t": 4 },
     { "item": "minecraft:glowstone_dust",                        "base": 33.49,   "h": 100,    "t": 4 },

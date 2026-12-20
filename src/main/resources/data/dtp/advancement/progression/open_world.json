@@ -4,9 +4,9 @@
     "open_world": {
       "trigger": "dtp:server_upgrade",
       "conditions": {
-        "upgrade": "border",
+        "upgrade": "border_removal",
         "level": {
-          "min": 11
+          "min": 1
         }
       }
     }

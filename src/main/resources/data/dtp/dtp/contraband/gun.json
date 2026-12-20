@@ -4,7 +4,7 @@
   "cooldown_seconds": 0.5,
   "charge_price": 250,
   "params": {
-    "damage": 28,
+    "damage": 40,
     "range": 64
   }
 }

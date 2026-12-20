@@ -20,7 +20,9 @@ import dev.dtp.upgrade.PlayerUpgrade;
  *
  * <p>Optionale Schlüssel für andere Verwendungen als den Beacon: je Eintrag {@code icon} (Item statt Effekt-Sprite)
  * und {@code name} (Übersetzungsschlüssel), im Datenstand {@code label_active}, {@code label_pick} und
- * {@code label_locked} für die Beschriftungen.
+ * {@code label_locked} für die Beschriftungen. Mit {@code group_labels} (Liste von Übersetzungsschlüsseln) und
+ * {@code group} je Eintrag zeichnet der Picker eine Gruppe pro Abschnitt, jede mit eigener Beschriftung und eigenen
+ * Reihen; {@code label_pick} entfällt dann.
  */
 final class EffectPicker {
     private static final int BOX = 22;
@@ -51,6 +53,51 @@ final class EffectPicker {
         return rowTop + (i / PER_ROW) * STEP;
     }
 
+    /** Abstand zwischen dem Ende einer Gruppe und der nächsten Reihe; Platz für deren Beschriftung. */
+    private static final int GROUP_GAP = 8;
+
+    /** Position jedes Rastereintrags, Index wie in {@code effects}. */
+    private static int[][] gridBoxes(CompoundTag d, int x, int top) {
+        ListTag all = d.getListOrEmpty("effects");
+        int[][] boxes = new int[all.size()][];
+        int groups = Math.max(1, d.getListOrEmpty("group_labels").size());
+        int rowTop = gridTop(d, top);
+        for (int g = 0; g < groups; g++) {
+            int n = 0;
+            for (int i = 0; i < all.size(); i++) {
+                if (group(d, all.getCompoundOrEmpty(i)) == g) {
+                    boxes[i] = new int[] {boxX(x, n), boxY(rowTop, n)};
+                    n++;
+                }
+            }
+            rowTop += Math.max(1, (n + PER_ROW - 1) / PER_ROW) * STEP + GROUP_GAP;
+        }
+        return boxes;
+    }
+
+    /** Obere Kante der ersten Reihe jeder Gruppe, für die Beschriftungen. */
+    private static int[] groupTops(CompoundTag d, int top) {
+        ListTag all = d.getListOrEmpty("effects");
+        int groups = Math.max(1, d.getListOrEmpty("group_labels").size());
+        int[] tops = new int[groups];
+        int rowTop = gridTop(d, top);
+        for (int g = 0; g < groups; g++) {
+            tops[g] = rowTop;
+            int n = 0;
+            for (int i = 0; i < all.size(); i++) {
+                if (group(d, all.getCompoundOrEmpty(i)) == g) {
+                    n++;
+                }
+            }
+            rowTop += Math.max(1, (n + PER_ROW - 1) / PER_ROW) * STEP + GROUP_GAP;
+        }
+        return tops;
+    }
+
+    private static int group(CompoundTag d, CompoundTag e) {
+        return d.getListOrEmpty("group_labels").isEmpty() ? 0 : e.getIntOr("group", 0);
+    }
+
     private static boolean inside(int bx, int by, int mx, int my) {
         return mx >= bx && mx < bx + BOX && my >= by && my < by + BOX;
     }
@@ -64,9 +111,9 @@ final class EffectPicker {
             }
         }
         ListTag all = d.getListOrEmpty("effects");
-        int gridTop = gridTop(d, top);
+        int[][] boxes = gridBoxes(d, x, top);
         for (int i = 0; i < all.size(); i++) {
-            if (inside(boxX(x, i), boxY(gridTop, i), mx, my)) {
+            if (boxes[i] != null && inside(boxes[i][0], boxes[i][1], mx, my)) {
                 return all.getCompoundOrEmpty(i).getIntOr("ordinal", -1);
             }
         }
@@ -94,12 +141,20 @@ final class EffectPicker {
         }
 
         ListTag all = d.getListOrEmpty("effects");
-        int gridTop = gridTop(d, top);
-        g.text(font, Component.translatable(d.getStringOr("label_pick", "dtp.effects.pick")), x, gridTop - 12, Gui.MUTED, false);
+        int[][] boxes = gridBoxes(d, x, top);
+        ListTag labels = d.getListOrEmpty("group_labels");
+        int[] tops = groupTops(d, top);
+        for (int gi = 0; gi < tops.length; gi++) {
+            String label = labels.isEmpty() ? d.getStringOr("label_pick", "dtp.effects.pick") : labels.getStringOr(gi, "");
+            g.text(font, Component.translatable(label), x, tops[gi] - 11, Gui.MUTED, false);
+        }
         for (int i = 0; i < all.size(); i++) {
             CompoundTag e = all.getCompoundOrEmpty(i);
-            int bx = boxX(x, i);
-            int by = boxY(gridTop, i);
+            if (boxes[i] == null) {
+                continue;
+            }
+            int bx = boxes[i][0];
+            int by = boxes[i][1];
             boolean unlocked = e.getBooleanOr("unlocked", false);
             int frame = e.getBooleanOr("active", false) ? Gui.GOLD : unlocked ? Gui.BORDER : LOCKED;
             box(g, e, bx, by, frame, !unlocked);

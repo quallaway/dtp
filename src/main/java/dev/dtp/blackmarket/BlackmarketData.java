@@ -1,8 +1,11 @@
 package dev.dtp.blackmarket;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.resources.Identifier;
@@ -25,10 +28,20 @@ import dev.dtp.market.MarketData;
 public class BlackmarketData extends SavedData {
     private static final Codec<BlackmarketData> INNER = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.optionalFieldOf("last_use_day", -1).forGetter(d -> d.lastUseDay),
-            Codec.LONG.optionalFieldOf("next_trader_tick", 0L).forGetter(d -> d.nextTraderTick)
+            Codec.LONG.optionalFieldOf("next_trader_tick", 0L).forGetter(d -> d.nextTraderTick),
+            Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf()).optionalFieldOf("last_offers", Map.of())
+                    .forGetter(d -> Map.copyOf(d.lastOffers))
     ).apply(i, BlackmarketData::new));
 
-    public static final Codec<BlackmarketData> CODEC = Versioned.codec(1, INNER, List.of());
+    /** Version 2: letztes Angebot je Trade-Set. Ältere Stände sperren beim nächsten Händler noch nichts. */
+    private static final Versioned.Step V1_LAST_OFFERS = new Versioned.Step() {
+        @Override
+        public <T> Dynamic<T> migrate(Dynamic<T> data) {
+            return data;
+        }
+    };
+
+    public static final Codec<BlackmarketData> CODEC = Versioned.codec(2, INNER, List.of(V1_LAST_OFFERS));
 
     public static final SavedDataType<BlackmarketData> TYPE = new SavedDataType<>(
             Identifier.fromNamespaceAndPath(Dtp.MODID, "blackmarket"), BlackmarketData::new, CODEC, (DataFixTypes) null);
@@ -41,13 +54,27 @@ public class BlackmarketData extends SavedData {
     /** Spielzeit, ab der der nächste Schwarzmarkthändler erscheinen darf. */
     private long nextTraderTick;
 
+    /** Trade-Set → IDs der Trades, die der letzte Händler aus diesem Set anbot. Der nächste bietet sie nicht direkt wieder an. */
+    private final Map<String, List<String>> lastOffers;
+
     public BlackmarketData() {
-        this(-1, 0L);
+        this(-1, 0L, Map.of());
     }
 
-    private BlackmarketData(int lastUseDay, long nextTraderTick) {
+    private BlackmarketData(int lastUseDay, long nextTraderTick, Map<String, List<String>> lastOffers) {
         this.lastUseDay = lastUseDay;
         this.nextTraderTick = nextTraderTick;
+        this.lastOffers = new HashMap<>(lastOffers);
+    }
+
+    /** Trades, die der letzte Händler aus {@code set} anbot. */
+    public List<String> lastOffers(String set) {
+        return lastOffers.getOrDefault(set, List.of());
+    }
+
+    public void setLastOffers(String set, List<String> trades) {
+        lastOffers.put(set, List.copyOf(trades));
+        setDirty();
     }
 
     public static BlackmarketData get(MinecraftServer server) {

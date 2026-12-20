@@ -10,6 +10,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
+import dev.dtp.beacon.BeaconEffectSync;
 import dev.dtp.chunkloader.ChunkLoaders;
 import dev.dtp.compat.Compat;
 import dev.dtp.contract.ContractClock;
@@ -62,6 +63,7 @@ public class Dtp {
                 .playToClient(Skills.JumpPayload.TYPE, Skills.JumpPayload.STREAM_CODEC, Skills.JumpPayload::handle)
                 .playToClient(Rebuild.MarkPayload.TYPE, Rebuild.MarkPayload.STREAM_CODEC, Rebuild.MarkPayload::handle)
                 .playToClient(ContractClock.Payload.TYPE, ContractClock.Payload.STREAM_CODEC, ContractClock.Payload::handle)
+                .playToClient(BeaconEffectSync.Payload.TYPE, BeaconEffectSync.Payload.STREAM_CODEC, BeaconEffectSync.Payload::handle)
                 .playToServer(Skills.Payload.TYPE, Skills.Payload.STREAM_CODEC, Skills.Payload::handle);
     }
 }

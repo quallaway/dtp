@@ -42,14 +42,15 @@ import dev.dtp.blackmarket.TollCurse;
  *
  * <p>Jeder Block läuft über den normalen Abbau des Spielers — Drops, Fortune-Bonus, Haltbarkeit und Schutz-Mods
  * greifen also wie beim Einzelabbau. Das Werkzeug kann dabei zerbrechen; dann endet die Kette. Die Drops aller Blöcke
- * eines Mehrfachabbaus (auch des Startblocks) landen direkt im Inventar, Überschuss fällt um den Spieler. Nach dem
- * Fällen eines Baums sammelt der Spieler kurz in größerem Radius auf ({@link PickupBoost}).
+ * eines Mehrfachabbaus (auch des Startblocks) fallen dem Spieler vor die Füße und werden normal aufgehoben
+ * ({@link ItemMagnet#deliver}) — auch Erze, die nur diagonal an der Ader hängen und ringsum eingeschlossen sind. Nach
+ * dem Fällen eines Baums zieht ein kurzer Magnet Items aus größerem Radius heran ({@link ItemMagnet#grant}).
  */
 @EventBusSubscriber(modid = Dtp.MODID)
 public final class ChainBreaker {
     /** Verhindert, dass die mit abgebauten Blöcke ihrerseits Ketten auslösen. Nur auf dem Server-Thread benutzt. */
     private static boolean breaking;
-    /** Wer gerade mehrfach abbaut — seine Drops gehen ins Inventar. */
+    /** Wer gerade mehrfach abbaut — seine Drops fallen ihm vor die Füße. */
     private static ServerPlayer chainPlayer;
 
     /** Der selbst abgebaute Startblock eines Mehrfachabbaus; seine Drops fallen erst nach {@link #onBreak}. */
@@ -107,7 +108,7 @@ public final class ChainBreaker {
     }
 
     /**
-     * Nach dem Fällen eines Baums kurz größerer Aufsammelradius — für Setzlinge, Stöcke und Äpfel aus dem Laubzerfall.
+     * Nach dem Fällen eines Baums kurz ein Magnet mit größerem Radius — für Setzlinge, Stöcke und Äpfel aus dem Laubzerfall.
      * Dauer und Reichweite aus {@code params} {@code pickup_seconds} und {@code pickup_range} (Default 5 s, 1 Block).
      */
     private static void fellingPickup(ServerPlayer player) {
@@ -115,11 +116,11 @@ public final class ChainBreaker {
         int level = PlayerUpgrades.level(player, PlayerUpgrade.TREE_FELLING);
         double seconds = def == null ? 5 : def.param("pickup_seconds", level, 5);
         double range = def == null ? 1 : def.param("pickup_range", level, 1);
-        PickupBoost.grant(player, (int) Math.round(seconds * 20), range);
+        ItemMagnet.grant(player, (int) Math.round(seconds * 20), range);
     }
 
     /**
-     * Drops des Mehrfachabbaus direkt ins Inventar, Überschuss fällt um den Spieler. Gilt für die mit abgebauten Blöcke
+     * Drops des Mehrfachabbaus vor die Füße des Spielers. Gilt für die mit abgebauten Blöcke
      * und für den selbst abgebauten Startblock, dessen Drops erst nach {@link #onBreak} fallen. Erfahrung erscheint am
      * Spieler, damit Mending sie wie gewohnt aufnimmt.
      */
@@ -138,7 +139,7 @@ public final class ChainBreaker {
             origin = null;
         }
         for (ItemEntity drop : event.getDrops()) {
-            DirectDrops.give(player, drop.getItem());
+            ItemMagnet.deliver(player, drop.getItem());
         }
         event.getDrops().clear();
         int xp = event.getDroppedExperience();
@@ -227,7 +228,7 @@ public final class ChainBreaker {
         return targets;
     }
 
-    /** Baut die Ziele ab und merkt den Startblock vor, damit auch seine Drops ins Inventar gehen. @return abgebaute Blöcke */
+    /** Baut die Ziele ab und merkt den Startblock vor, damit auch seine Drops zum Spieler gehen. @return abgebaute Blöcke */
     private static int breakAll(ServerPlayer player, BlockPos start, List<BlockPos> targets) {
         if (targets.isEmpty()) {
             return 0;

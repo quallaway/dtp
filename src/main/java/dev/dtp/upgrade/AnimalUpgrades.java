@@ -27,7 +27,7 @@ import dev.dtp.Dtp;
 /**
  * Spieler-Upgrades für die Tierhaltung: mehr Wolle beim Scheren und schneller wachsende Jungtiere beim Füttern.
  * Beides hängt an der Interaktion des Spielers — gilt also nur, wenn der Spieler schert oder füttert, nicht für
- * Dispenser. Mit Mehr Wolle übernimmt die Mod das Scheren selbst, damit die ganze Wolle direkt ins Inventar geht.
+ * Dispenser. Mit Mehr Wolle übernimmt die Mod das Scheren selbst, damit die ganze Wolle dem Spieler vor die Füße fällt.
  */
 @EventBusSubscriber(modid = Dtp.MODID)
 public final class AnimalUpgrades {
@@ -53,8 +53,8 @@ public final class AnimalUpgrades {
 
     /**
      * Schert mit Mehr Wolle wie {@code ShearsItem.interactLivingEntity}: Vanilla-Wolle (per Loot-Table, eingefangen von
-     * NeoForges {@link IShearable#onSheared}) und Zusatzwolle gehen direkt ins Inventar, was nicht passt, fällt um den
-     * Spieler. Die Schere verliert 1 Haltbarkeit. Ohne Upgrade nichts — dann schert Vanilla wie gewohnt.
+     * NeoForges {@link IShearable#onSheared}) und Zusatzwolle fallen dem Spieler vor die Füße und werden normal
+     * aufgehoben. Die Schere verliert 1 Haltbarkeit. Ohne Upgrade nichts — dann schert Vanilla wie gewohnt.
      *
      * @return ob geschoren wurde
      */
@@ -66,7 +66,7 @@ public final class AnimalUpgrades {
         }
         List<ItemStack> drops = new ArrayList<>(target.onSheared(player, shears, level, pos));
         drops.addAll(extraWool(player, sheep));
-        DirectDrops.giveAll(player, drops);
+        ItemMagnet.deliverAll(player, drops);
         sheep.gameEvent(GameEvent.SHEAR, player);
         shears.hurtAndBreak(1, player, hand.asEquipmentSlot());
         return true;

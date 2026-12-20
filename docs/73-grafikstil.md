@@ -25,7 +25,7 @@ Alle Grafiken entstehen aus Skripten in `scripts/` (nur Python 3, keine weiteren
 | Skript | Erzeugt | Ziel |
 |---|---|---|
 | `block_textures.py` | Blocktexturen inkl. Beacon-Teile | `assets/dtp/textures/block/` |
-| `item_textures.py` | Item-Texturen, Schmuggelkisten, Slot-Symbol des Silberbeutels | `assets/dtp/textures/item/`, `textures/gui/sprites/container/slot/` |
+| `item_textures.py` | Item-Texturen, Schmuggelkisten, Slot-Symbol des Silberbeutels, Mod-Logo (Gold-Taler, 192×192) | `assets/dtp/textures/item/`, `textures/gui/sprites/container/slot/`, `src/main/resources/dtp_logo.png` |
 | `upgrade_icons.py` | eigene Upgrade-Symbole | `assets/dtp/textures/gui/sprites/upgrade/` |
 | `trader_texture.py` | Textur des Schwarzmarkthändlers | `assets/dtp/textures/entity/blackmarket_trader.png` |
 
@@ -80,7 +80,7 @@ Alle drei teilen Holzrampen, Eisen und Gold und gehören dadurch zusammen.
 ### Regeln
 
 - **Flächen und Dateinamen:** `<block>_front`, `_back`, `_side`, `_top`, `_bottom`. Blöcke mit unterschiedlichen Seiten nutzen `_left`/`_right` (bisher nur die Werkstatt).
-- **Ausrichtung:** Gerichtete Blöcke haben die Eigenschaft `facing` und setzen beim Platzieren die Front zum Spieler. Ihr Modell erbt von `minecraft:block/cube`, die Belegung ist:
+- **Ausrichtung:** Gerichtete Blöcke haben die Eigenschaft `facing` und setzen beim Platzieren die Front zum Spieler. Einzige Ausnahme ist der Melkstand: Seine Front gehört zur Kuh und zeigt deshalb vom Spieler weg. Ihr Modell erbt von `minecraft:block/cube`, die Belegung ist:
 
   | Modellfläche | Textur |
   |---|---|
@@ -112,6 +112,7 @@ Alle drei teilen Holzrampen, Eisen und Gold und gehören dadurch zusammen.
 | Werkstatt | Werkbank wie der Schmiedetisch | Eisenkante, Werkzeugwand (Hammer, Zange, Axt), Schubladen; links Säge, rechts Regal mit Barren und Beutel; oben Plan, Ambossplatte, Goldbarren |
 | Reparaturbank | Eichenwerkbank mit Schleifrad, Verwandte der Werkstatt in hellem Holz | Nur die Ecken der Platte in Eisen; vorn Schleifrad im Fichtenständer mit Kurbel, das in einen Wassertrog mit Eisenband taucht; seitlich Schraubstock und hängende Kupfer-Ölkanne; oben Schlitz des Rads, Lederflicken mit Nadel, Münzschale (einziger Taler), Wetzstein |
 | Recycler | Werkstatt-Gerät aus Eisen, Verwandter des Spielautomaten | Eisenkasten mit hellem Rahmen; oben Einwurfgitter über dunklem Schacht, vorn in einer Kastenöffnung ein Schleifrad aus Tiefenschiefer mit Eisenachse, darunter der Schrottschacht mit Kupferkante; Seiten mit Nieten und zwei Kupferbändern, Rückseite mit Lüftungsschlitzen, unten die Ausgabeklappe. Im Betrieb (`_front_on`) glühen die Öffnung hinter dem Schleifrad und der Schacht orange. Item **Schrott**: Haufen aus verbogenem Eisenblech mit Lederriemen-Rest |
+| Melkstand | Stallgestell, Familie Handel in hellem Holz | Eiche mit Fichtenrahmen in einem Ton auf allen Flächen; vorn eine dunkle Stallöffnung, in der unter einem Fichtenbalken ein Eiseneimer voller Milch am Haken hängt (cremefarbene Milch zwischen dunklem Rand, damit sie sich vom Eisen abhebt); Seiten als Stalltür mit zwei Fichtenriegeln, Z-Strebe und Eisennägeln; hinten ein leerer Ersatzeimer am Haken; oben der Eimer von oben mit Milch. Ausnahme bei der Ausrichtung: Die Front zeigt beim Setzen vom Spieler weg, zur Kuh |
 | Spielautomat | Spielautomat aus Eisen, einziger Handelsblock ohne Holz | 3D-Modell: Eisengehäuse, rote Bande wie das Schild des Marktstands rundum, vorn Schild mit Taler und zwei Lämpchen, 1 px tief eingesetztes Walzenfenster mit drei cremefarbenen Walzen und roter Gewinnlinie, roter Knopf, Münzschlitz in Gold, dunkle Auswurfschale mit Goldkante; rechts ein Hebel mit Goldknauf, der beim Drehen unten steht. Oben endet der Knauf 1 px unter dem Deckel, damit er neben einem Nachbarblock nicht mit dessen Oberseite flimmert. Die Symbole sind Items, die `SlotMachineRenderer` ins Fenster zeichnet |
 
 ### Beacon-Technik

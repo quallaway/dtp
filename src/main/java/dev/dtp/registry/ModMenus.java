@@ -15,6 +15,7 @@ import dev.dtp.menu.BulletinBoardMenu;
 import dev.dtp.menu.ChunkLoaderMenu;
 import dev.dtp.menu.DepositChestMenu;
 import dev.dtp.menu.MarketMenu;
+import dev.dtp.menu.MilkingStandMenu;
 import dev.dtp.menu.RecyclerMenu;
 import dev.dtp.menu.RelayBeaconMenu;
 import dev.dtp.menu.RepairStationMenu;
@@ -40,6 +41,8 @@ public final class ModMenus {
             () -> IMenuTypeExtension.create(RelayBeaconMenu::fromNetwork));
     public static final Supplier<MenuType<RecyclerMenu>> RECYCLER = MENUS.register("recycler",
             () -> IMenuTypeExtension.create(RecyclerMenu::fromNetwork));
+    public static final Supplier<MenuType<MilkingStandMenu>> MILKING_STAND = MENUS.register("milking_stand",
+            () -> IMenuTypeExtension.create(MilkingStandMenu::fromNetwork));
     public static final Supplier<MenuType<ChunkLoaderMenu>> CHUNK_LOADER = MENUS.register("chunk_loader",
             () -> IMenuTypeExtension.create(ChunkLoaderMenu::fromNetwork));
 

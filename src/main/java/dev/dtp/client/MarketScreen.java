@@ -404,11 +404,14 @@ public class MarketScreen extends PanelScreen<MarketMenu> {
     }
 
     private void stock(GuiGraphicsExtractor g, CompoundTag d, int mouseX, int mouseY) {
-        Component header = Component.translatable("dtp.market.stock", d.getIntOr("trade_chests", 0));
+        int chests = d.getIntOr("trade_chests", 0);
+        int carts = d.getIntOr("carts", 0);
+        Component header = carts == 0 ? Component.translatable("dtp.market.stock", chests)
+                : Component.translatable("dtp.market.stock_carts", chests, carts);
         g.text(font, Gui.fit(font, header, 188), LEFT, STOCK_TOP, Gui.TEXT, false);
         ListTag stock = d.getListOrEmpty("stock");
         if (stock.isEmpty()) {
-            Component empty = Component.translatable(d.getIntOr("trade_chests", 0) == 0 ? "dtp.market.no_trade_chest" : "dtp.market.stock_empty");
+            Component empty = Component.translatable(chests + carts == 0 ? "dtp.market.no_trade_chest" : "dtp.market.stock_empty");
             g.textWithWordWrap(font, empty, LEFT, STOCK_TOP + 16, 188, Gui.MUTED, false);
         }
         for (int i = stockScroll; i < stockEnd(stock); i++) {

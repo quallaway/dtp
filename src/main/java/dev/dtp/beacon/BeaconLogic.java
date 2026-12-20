@@ -253,7 +253,7 @@ public final class BeaconLogic {
         }
         progress.setLevel(upgrade, current + 1);
         ServerUpgradeSync.broadcast(server);
-        if (upgrade == ServerUpgrade.BORDER) {
+        if (upgrade == ServerUpgrade.BORDER || upgrade == ServerUpgrade.BORDER_REMOVAL) {
             applyBorder(server);
         }
         if (upgrade == ServerUpgrade.CONTRACT_TIER) {
@@ -276,6 +276,9 @@ public final class BeaconLogic {
     public static void applyEffects(MinecraftServer server) {
         WorldProgress progress = WorldProgress.get(server);
         if (!DtpConfig.EFFECTS_ENABLED.get()) {
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                BeaconEffectSync.update(player, Set.of());
+            }
             return;
         }
         for (GlobalPos relay : List.copyOf(progress.relays())) {
@@ -286,31 +289,38 @@ public final class BeaconLogic {
             }
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            for (ServerUpgrade effect : effectsAt(server, player.level().dimension(), player.blockPosition())) {
-                if (!effect.isVanillaEffect()) {
-                    continue; // eigene Effekte wirken über Events, nicht am Spieler
-                }
-                // 400 Ticks: Beim Auffrischen alle 80 Ticks bleibt die Dauer über 10 s, sonst flackert Nachtsicht.
-                player.addEffect(new MobEffectInstance(effect.effect, 400, 0, true, false));
-            }
+            applyTo(server, player);
         }
     }
 
+    /** Ein Spieler: Vanilla-Effekte vergeben und dem Client die Effekte an seiner Position melden. */
+    public static void applyTo(MinecraftServer server, ServerPlayer player) {
+        Set<ServerUpgrade> effects = effectsAt(server, player.level().dimension(), player.blockPosition());
+        for (ServerUpgrade effect : effects) {
+            if (!effect.isVanillaEffect()) {
+                continue; // eigene Effekte wirken über Events, nicht am Spieler
+            }
+            // 400 Ticks: Beim Auffrischen alle 80 Ticks bleibt die Dauer über 10 s, sonst flackert Nachtsicht.
+            // Ohne Vanilla-Symbol: Alle Beacon-Effekte stehen in einer eigenen Zeile (BeaconEffectSync).
+            player.addEffect(new MobEffectInstance(effect.effect, 400, 0, true, false));
+        }
+        BeaconEffectSync.update(player, effects);
+    }
+
     /**
-     * Server-Upgrade Mending-Aura: Spieler im Beacon-Gebiet ({@link #inBeaconArea}) bekommen das ganze Inventar
-     * langsam repariert, ohne Erfahrung — Grundpflege, kein Ersatz für Vanilla-Mending. Läuft alle
-     * {@value #MENDING_INTERVAL_TICKS} Ticks über alle Spieler, nie über Blöcke. Mehrfach abgedeckt (Hauptbeacon und
-     * Neben-Beacon) wirkt sie einmal. Stufe II repariert mehr je Takt.
+     * Server-Upgrade Mending-Aura: Spieler im Beacon-Gebiet ({@link #inBeaconArea}) bekommen stark abgenutzte Items im
+     * ganzen Inventar langsam repariert, ohne Erfahrung — sie bewahrt vor dem Zerbrechen, kein Ersatz für Vanilla-Mending.
+     * Läuft alle {@value #MENDING_INTERVAL_TICKS} Ticks über alle Spieler, nie über Blöcke. Mehrfach abgedeckt
+     * (Hauptbeacon und Neben-Beacon) wirkt sie einmal. Stufe II repariert mehr je Takt und greift früher.
      */
     public static void applyMendingAura(MinecraftServer server) {
         int level = WorldProgress.get(server).level(ServerUpgrade.MENDING_AURA);
         if (level == 0) {
             return;
         }
-        int repair = mendingAuraRepair(level);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (!player.isSpectator() && inBeaconArea(player.level(), player.blockPosition())) {
-                mend(player, repair);
+                mend(player, level);
             }
         }
     }
@@ -320,14 +330,33 @@ public final class BeaconLogic {
         return level >= 2 ? DtpConfig.MENDING_AURA_REPAIR_2.get() : DtpConfig.MENDING_AURA_REPAIR.get();
     }
 
-    /** Ein Takt der Mending-Aura für einen Spieler: jedes beschädigte Item im Inventar um {@code repair} Punkte. */
-    public static void mend(Player player, int repair) {
+    /**
+     * Schwelle der Mending-Aura auf {@code level} in Prozent der maximalen Haltbarkeit: Nur darunter wird repariert,
+     * und höchstens bis dorthin (Stufe I oder II, siehe Welt-Config).
+     */
+    public static int mendingAuraThreshold(int level) {
+        return level >= 2 ? DtpConfig.MENDING_AURA_THRESHOLD_2.get() : DtpConfig.MENDING_AURA_THRESHOLD.get();
+    }
+
+    /**
+     * Ein Takt der Mending-Aura auf {@code level} für einen Spieler: jedes Item im Inventar, dessen Resthaltbarkeit unter
+     * der Schwelle ({@link #mendingAuraThreshold}) liegt, um bis zu {@link #mendingAuraRepair} Punkte, nie über die Schwelle.
+     */
+    public static void mend(Player player, int level) {
+        int repair = mendingAuraRepair(level);
+        int threshold = mendingAuraThreshold(level);
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
             // Contraband-Items laden nur mit Talern auf, nie an der Aura — auch falls eins doch Haltbarkeit trägt.
-            if (stack.isDamaged() && !stack.is(ContrabandItem.TAG)) {
-                stack.setDamageValue(Math.max(0, stack.getDamageValue() - repair));
+            if (!stack.isDamaged() || stack.is(ContrabandItem.TAG)) {
+                continue;
+            }
+            int max = stack.getMaxDamage();
+            int remaining = max - stack.getDamageValue();
+            int limit = max * threshold / 100;
+            if (remaining < limit) {
+                stack.setDamageValue(max - Math.min(remaining + repair, limit));
             }
         }
     }

@@ -42,6 +42,16 @@ public final class GuideGrids {
             "minecraft:iron_ingot", "minecraft:chest", "minecraft:iron_ingot",
             PLANKS, "minecraft:iron_ingot", PLANKS), "dtp:trade_chest", 1, false);
 
+    public static final Grid MARKET_RAIL = new Grid(List.of(
+            "minecraft:iron_ingot", NONE, "minecraft:iron_ingot",
+            "minecraft:iron_ingot", "dtp:trade_chest", "minecraft:iron_ingot",
+            "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot"), "dtp:market_rail", 6, false);
+
+    public static final Grid MARKET_SWITCH = new Grid(List.of(
+            "dtp:market_rail", "minecraft:rail", "minecraft:comparator",
+            NONE, NONE, NONE,
+            NONE, NONE, NONE), "dtp:market_switch", 1, true);
+
     public static final Grid DEPOSIT_CHEST = new Grid(List.of(
             PLANKS, "minecraft:copper_ingot", PLANKS,
             "minecraft:copper_ingot", "minecraft:chest", "minecraft:copper_ingot",
@@ -97,6 +107,11 @@ public final class GuideGrids {
             "minecraft:iron_ingot", "minecraft:grindstone", "minecraft:iron_ingot",
             "minecraft:iron_ingot", "minecraft:iron_ingot", "minecraft:iron_ingot"), "dtp:recycler", 1, false);
 
+    public static final Grid MILKING_STAND = new Grid(List.of(
+            NONE, "minecraft:bucket", NONE,
+            "minecraft:iron_ingot", "minecraft:oak_planks", "minecraft:iron_ingot",
+            "minecraft:oak_planks", "minecraft:oak_planks", "minecraft:oak_planks"), "dtp:milking_stand", 1, false);
+
     public static final Grid TALER = new Grid(List.of(
             "dtp:copper_taler", "dtp:copper_taler", "dtp:copper_taler",
             "dtp:copper_taler", "dtp:copper_taler", "dtp:copper_taler",
@@ -113,6 +128,8 @@ public final class GuideGrids {
         BY_NAME.put("beacon", BEACON);
         BY_NAME.put("market_stand", MARKET_STAND);
         BY_NAME.put("trade_chest", TRADE_CHEST);
+        BY_NAME.put("market_rail", MARKET_RAIL);
+        BY_NAME.put("market_switch", MARKET_SWITCH);
         BY_NAME.put("deposit_chest", DEPOSIT_CHEST);
         BY_NAME.put("bulletin_board", BULLETIN_BOARD);
         BY_NAME.put("statistics_board", STATISTICS_BOARD);
@@ -124,6 +141,7 @@ public final class GuideGrids {
         BY_NAME.put("blackmarket", BLACKMARKET);
         BY_NAME.put("slot_machine", SLOT_MACHINE);
         BY_NAME.put("recycler", RECYCLER);
+        BY_NAME.put("milking_stand", MILKING_STAND);
         BY_NAME.put("taler", TALER);
         BY_NAME.put("guide", GUIDE);
     }

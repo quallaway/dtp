@@ -1,0 +1,18 @@
+{
+  "max_level": 1,
+  "costs": [
+    500000
+  ],
+  "tab": "world",
+  "icon": {
+    "sprite": "dtp:upgrade/open_border"
+  },
+  "x": 1,
+  "y": 0,
+  "requires": [
+    {
+      "upgrade": "border",
+      "level": 10
+    }
+  ]
+}

@@ -11,8 +11,6 @@
 - [x] 🔧 Texturen und Blockmodelle statt Platzhaltern — alle Blöcke, auch Werkstatt und Neben-Beacon aus v2.
 - [x] 🔧 Eigene Icons bzw. Rahmen für den Upgrade-Baum, falls die Platzhalter aus v2 nicht reichen.
 
-## 3. Better Achievements
-
 ## 4. New Blocks
 
 ### Repair Station

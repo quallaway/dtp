@@ -433,8 +433,10 @@ public class StatisticsScreen extends PanelScreen<StatisticsMenu> {
                 g.fill(barLeft, bottom - 1, barRight, bottom, 0x40FFFFFF);
                 continue;
             }
-            int totalHeight = Math.max(1, (int) Math.round(h * (double) dayTotal / scale));
-            int salesHeight = (int) Math.round(h * (double) sales / scale);
+            // Jeder Anteil bekommt eigene Höhe, mindestens 1 px: Kleine Verkaufstage neben einem großen Contract-Tag
+            // sollen gold bleiben und nicht als grüner Rest-Pixel aussehen wie Contract-Einnahmen.
+            int salesHeight = barHeight(h, sales, scale);
+            int totalHeight = Math.min(h, salesHeight + barHeight(h, dayTotal - sales, scale));
             // Vergangene Tage etwas gedämpft, damit der laufende Tag heraussticht.
             int alpha = i == n - 1 || i == hovered ? 0xFF000000 : 0xC0000000;
             g.fill(barLeft, bottom - totalHeight, barRight, bottom - salesHeight, (Gui.GOOD & 0x00FFFFFF) | alpha);
@@ -458,6 +460,11 @@ public class StatisticsScreen extends PanelScreen<StatisticsMenu> {
                     .withColor(Gui.GOOD).getVisualOrderText());
             g.setTooltipForNextFrame(lines, mouseX, mouseY);
         }
+    }
+
+    /** Balkenhöhe eines Anteils in Pixeln: 0 ohne Betrag, sonst mindestens 1. */
+    static int barHeight(int h, long value, long scale) {
+        return value <= 0 ? 0 : Math.max(1, (int) Math.round(h * (double) value / scale));
     }
 
     private static long total(CompoundTag day) {

@@ -35,11 +35,11 @@ public final class SophisticatedTests {
         try {
             wrapper.getInventoryHandler().setStackInSlot(0, new ItemStack(Items.WHEAT, 64));
             wrapper.getInventoryHandler().setStackInSlot(1, new ItemStack(Taler.SILVER_TALER.item(), 1));
-            helper.assertTrue(Sales.tradeChests(level, center).isEmpty(), "without an upgrade the backpack is no trade chest");
+            helper.assertTrue(Sales.storages(level, center).isEmpty(), "without an upgrade the backpack is no trade chest");
             helper.assertTrue(DepositChests.find(level, center).chests().isEmpty(), "without an upgrade the backpack is no deposit chest");
 
             setUpgrade(helper, wrapper, new ItemStack(SophisticatedCompat.TRADE_CHEST_UPGRADE.get()));
-            helper.assertTrue(Sales.tradeChests(level, center).size() == 1, "with the trade upgrade the backpack is a trade chest");
+            helper.assertTrue(Sales.storages(level, center).size() == 1, "with the trade upgrade the backpack is a trade chest");
             helper.assertTrue(DepositChests.find(level, center).chests().isEmpty(), "the trade upgrade does not make a deposit chest");
             helper.assertTrue(Sales.countForDelivery(level, center, s -> s.is(Items.WHEAT)) == 64, "the market sees the wheat in the backpack");
             int taken = Sales.takeForDelivery(level, center, s -> s.is(Items.WHEAT), 10);
@@ -47,7 +47,7 @@ public final class SophisticatedTests {
                     "taking from the backpack writes back: " + wrapper.getInventoryHandler().getStackInSlot(0));
 
             setUpgrade(helper, wrapper, new ItemStack(SophisticatedCompat.DEPOSIT_CHEST_UPGRADE.get()));
-            helper.assertTrue(Sales.tradeChests(level, center).isEmpty(), "with the deposit upgrade it is no trade chest");
+            helper.assertTrue(Sales.storages(level, center).isEmpty(), "with the deposit upgrade it is no trade chest");
             long silver = Taler.SILVER_TALER.value;
             helper.assertTrue(DepositChests.find(level, center).balance() == silver, "the backpack's taler count as deposit");
             helper.assertTrue(DepositChests.pay(level, center, 1) instanceof DepositChests.Paid, "paying from the backpack works");

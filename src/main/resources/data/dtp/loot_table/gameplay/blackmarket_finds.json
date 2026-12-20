@@ -57,6 +57,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "dtp:jetpack",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
           "name": "dtp:fire_extinguisher",
           "weight": 7
         },

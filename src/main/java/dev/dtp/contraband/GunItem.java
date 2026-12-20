@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +29,7 @@ import dev.dtp.Dtp;
  */
 public class GunItem extends ContrabandItem {
     public static final ContrabandDefinition DEFAULTS = new ContrabandDefinition(8, 1, 0.5, 250, false,
-            Map.of("damage", 28.0, "range", 64.0));
+            Map.of("damage", 40.0, "range", 64.0));
 
     public static final ResourceKey<DamageType> GUNSHOT = ResourceKey.create(Registries.DAMAGE_TYPE,
             Identifier.fromNamespaceAndPath(Dtp.MODID, "gunshot"));
@@ -39,14 +40,22 @@ public class GunItem extends ContrabandItem {
 
     @Override
     protected UseOutcome activate(ServerLevel level, Player player, ItemStack stack, ContrabandDefinition def) {
-        double range = Math.clamp(def.param("range", 48.0), 1.0, 128.0);
-        float damage = (float) Math.clamp(def.param("damage", 14.0), 0.0, 1000.0);
-        shoot(level, player, player.getEyePosition(), player.getViewVector(1.0F), range, damage);
+        shoot(level, player, player.getEyePosition(), player.getViewVector(1.0F), range(def), damage(def));
         return UseOutcome.USED;
     }
 
+    /** Reichweite aus der Gun-Datei ({@code params.range}), 1–128 Blöcke. */
+    public static double range(ContrabandDefinition def) {
+        return Math.clamp(def.param("range", 48.0), 1.0, 128.0);
+    }
+
+    /** Schaden aus der Gun-Datei ({@code params.damage}), 0–1000. */
+    public static float damage(ContrabandDefinition def) {
+        return (float) Math.clamp(def.param("damage", 40.0), 0.0, 1000.0);
+    }
+
     /** Ein Schuss von {@code from} in Richtung {@code direction}; liefert das getroffene Wesen oder {@code null}. */
-    public static Entity shoot(ServerLevel level, Player shooter, Vec3 from, Vec3 direction, double range, float damage) {
+    public static Entity shoot(ServerLevel level, LivingEntity shooter, Vec3 from, Vec3 direction, double range, float damage) {
         Vec3 to = from.add(direction.normalize().scale(range));
         Vec3 end = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter)).getLocation();
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(shooter, from, end,

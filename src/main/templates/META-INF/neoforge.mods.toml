@@ -33,7 +33,10 @@ enumExtensions="META-INF/enumextensions.json"
 displayURL="https://github.com/quallaway/dtp"
 
 # A file name (in the root of the mod JAR) containing a logo for display
-#logoFile="examplemod.png" #optional
+# Gold-Taler, erzeugt von scripts/item_textures.py; Prism und der Mods-Bildschirm zeigen es
+logoFile="dtp_logo.png"
+# Pixelgrafik nicht weichzeichnen
+logoBlur=false
 
 # A text field displayed in the mod UI
 #credits="" #optional
@@ -48,6 +51,11 @@ Belohnt eine vielfältige Produktionskette statt der einen effizientesten Farm.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
+# Symbol in der linken Liste des Mods-Bildschirms (Catalogue): dasselbe Gold-Taler-Item wie im Logo.
+# Eigene Tabelle, darf deshalb erst nach allen Schlüsseln des [[mods]]-Eintrags stehen.
+[modproperties.${mod_id}]
+    catalogueItemIcon="${mod_id}:gold_taler"
+
 #[[mixins]]
 #config="${mod_id}.mixins.json"
 

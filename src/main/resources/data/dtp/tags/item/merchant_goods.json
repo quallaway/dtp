@@ -1,0 +1,28 @@
+{
+  "values": [
+    "#minecraft:pickaxes",
+    "#minecraft:axes",
+    "#minecraft:shovels",
+    "#minecraft:hoes",
+    "#minecraft:swords",
+    "#minecraft:spears",
+    "#minecraft:head_armor",
+    "#minecraft:chest_armor",
+    "#minecraft:leg_armor",
+    "#minecraft:foot_armor",
+    "minecraft:enchanted_book",
+    "minecraft:fishing_rod",
+    "minecraft:bow",
+    "minecraft:rabbit_stew",
+    "minecraft:pumpkin_pie",
+    "minecraft:cake",
+    "minecraft:golden_carrot",
+    "minecraft:bread",
+    "minecraft:apple",
+    "minecraft:cookie",
+    "minecraft:redstone",
+    "minecraft:lapis_lazuli",
+    "minecraft:ender_pearl",
+    "minecraft:nautilus_shell"
+  ]
+}

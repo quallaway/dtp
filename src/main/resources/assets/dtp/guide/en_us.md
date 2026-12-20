@@ -4,9 +4,9 @@ Format and workflow: docs/71-entwicklung-und-test.md, section "Handbuch bearbeit
 
   # Title                          new chapter (shown in the table of contents)
   ## Title {#id grid=name warning}  new page; #id is required and identical in every language
-                                   grid= shows a recipe grid: beacon, market_stand, trade_chest,
+                                   grid= shows a recipe grid: beacon, market_stand, trade_chest, market_rail, market_switch,
                                    deposit_chest, bulletin_board, statistics_board, upgrade_table, repair_station, relay_beacon,
-                                   chunk_loader, market_scale, blackmarket, slot_machine, recycler, taler, guide
+                                   chunk_loader, market_scale, blackmarket, slot_machine, recycler, milking_stand, taler, guide
                                    warning highlights the page in red
   blank line                       new paragraph (single line breaks become spaces)
   **bold**  *italic*  - item       formatting and bullet list
@@ -84,6 +84,20 @@ A redstone signal makes it sell on its own.
 
 Storage for the market stand and the bulletin board. Fill it by hand or with a hopper. A comparator reads its fill level like a chest.
 
+## Market Rail {#block.market_rail grid=market_rail}
+
+A station for chest minecarts. A chest minecart standing on a market rail near the market stand counts like a trade chest: its goods show up in the market stand's stock, and contracts are delivered from it too. Minecarts on other rails never count.
+
+Without power the rail stops every minecart. An empty one carries on in the direction of the arrow after a short stop; a loaded one waits. If selling or delivering empties it, it leaves on its own. If unsellable items stay behind, it stays put. A redstone signal sends any minecart off.
+
+When placed, the arrow points the way you are facing. To send minecarts the other way, place the rail again.
+
+## Market Switch {#block.market_switch grid=market_switch}
+
+Sorts chest minecarts by their goods. Place a market scale next to the switch and put the goods you want on it. Every minecart stops briefly at the switch. If it carries those goods, it turns off – to the side opposite the scale – otherwise it carries straight on in the direction of the arrow.
+
+Several switches in a row sort several goods. Minecarts coming from the branch return to the main track.
+
 ## Deposit Chest {#block.deposit_chest grid=deposit_chest}
 
 Your till: earnings land here, and every purchase is paid from here.
@@ -155,6 +169,14 @@ It works like a furnace: gear on top, fuel below, scrap comes out on the right. 
 Hoppers feed gear from the top and fuel from the sides, and pull scrap out of the bottom.
 
 Sell scrap at the market stand. It is not worth much.
+
+## Milking Stand {#block.milking_stand grid=milking_stand}
+
+Milks cows into empty buckets – the milk for your cake farm. Place it so its front with the bucket faces the cow; it milks the adult cow standing right in front.
+
+Afterwards the same cow needs a break. If you want lots of milk, put lots of cows at lots of stands.
+
+Hoppers feed empty buckets from the top and sides and pull milk out of the bottom. Right-click to put buckets in or take milk out by hand.
 
 # The Market
 
@@ -255,10 +277,6 @@ Not faster: pitcher plants, nether wart, cocoa, sweet berries, sugar cane, cactu
 
 **Rest:** dismount in range and your mount stays put for 1 minute – enough time to put it on a lead. Once it is leashed or you ride again, the rest is over.
 
-**Paths:** 30% faster on dirt path, gravel, coarse dirt and rooted dirt – on foot and on every mount. Not in boats or minecarts. On paths this adds up with the mount speed.
-
-*Tip: gravel is everywhere – a gravel road to the next outpost is quickly built.*
-
 ## Beekeeping {#fx.effect_beekeeping}
 
 Applies to beehives and bee nests in range.
@@ -287,14 +305,6 @@ Applies to beehives and bee nests in range.
 Halves the fall damage of players in range, on top of the Feather Falling enchantment.
 
 Animals and monsters fall as usual. Mounts are protected by the Stablemaster.
-
-## Expedition Prep {#fx.effect_expedition}
-
-- Potions you drink in range last twice as long – even after you leave the territory. With a 25% chance the potion is kept.
-- Drinkable potions only, no splash or lingering potions. Instant effects such as Healing still apply once.
-- All food gives 50% more saturation. The hunger bar fills as usual.
-
-*Tip: drink your potions and eat your fill in the territory before you set out.*
 
 # Server Upgrades
 
@@ -329,12 +339,13 @@ Cheaper work costs as usual.
 
 ## Mending Aura {#server.mending_aura}
 
-Slowly repairs damaged items in your whole inventory – armor and offhand included – anywhere in the beacon area (the same area as the beacon effects) and around every relay beacon, in the Nether and the End too.
+Keeps worn items in your whole inventory – armor and offhand included – from breaking, anywhere in the beacon area (the same area as the beacon effects) and around every relay beacon, in the Nether and the End too.
 
-- Level I: 1 durability every 10 seconds, level II: 2
+- Level I: items below 25% durability get 1 point every 10 seconds, up to 25%
+- Level II: already below 50%, 2 points every 10 seconds, up to 50%
 - Several beacons at once count only once
 
-*Tip: the aura maintains, Mending repairs. For tools you use a lot, Mending stays the main way.*
+*Tip: the aura rescues, Mending repairs. Only Mending or the repair station make your tools whole again.*
 
 # Personal Upgrades
 
@@ -344,9 +355,13 @@ Right-clicking a mature crop with a hoe harvests the area around it at the same 
 
 - Wheat, carrots, potatoes, beetroots
 - Nether wart
-- Cocoa: the area stands upright along the trunk side, and only cocoa on that same side is harvested. The beans go straight into your inventory.
+- Cocoa: the area stands upright along the trunk side, and only cocoa on that same side is harvested.
+- Sweet berries: picked, the bush stays.
+- Sugar cane and cactus: everything above the bottom block.
 
-Not: sweet berries, pumpkins, melons, sugar cane, torchflowers, pitcher plants.
+The harvest drops at your feet and is picked up as usual – so backpack filters apply.
+
+Not: pumpkins, melons, torchflowers, pitcher plants.
 
 *Tip: a wall of jungle logs, one side covered in cocoa – one click harvests the whole plantation. Nether wart fields on soul sand pay off as well.*
 
@@ -416,7 +431,7 @@ Tools and elytra last much longer: a diamond pickaxe with Unbreaking III lasts a
 
 ## Protection {#personal.protection_bonus}
 
-Each worn armor piece counts one more level of Protection, even without the enchantment. Vanilla caps the total protection from enchantments at 80%: a set with Protection IV reaches it exactly with this upgrade.
+Chestplate and leggings each count one more level of Protection, even without the enchantment – 8% less damage in total. A set with Protection IV reaches 72% with it; the vanilla cap is 80%. Helmet, boots and elytra get nothing.
 
 ## Fortune+ {#personal.fortune_bonus}
 
@@ -458,13 +473,25 @@ Not on fall damage, drowning, poison, hunger or suffocation – so the shield is
 
 Only firework rockets you fire while gliding with elytra. Works everywhere, even outside the territory and in other dimensions.
 
+## Expedition Prep {#personal.expedition}
+
+Works everywhere while the module is equipped – even outside the territory and in other dimensions.
+
+- Potions last twice as long. With a 25% chance the potion is kept.
+- Drinkable potions only, no splash or lingering potions. Instant effects such as Healing still apply once.
+- All food gives 50% more saturation. The hunger bar fills as usual.
+
+*Tip: equip it for long trips, swap it for Rush or Barrier while working at the base.*
+
 ## Double Jump {#personal.double_jump}
 
 A second jump in mid-air, once until you land. Not in water, while climbing, riding, flying or gliding with elytra.
 
 ## Fishing Net {#personal.fishing_net}
 
-Press the skill key to catch every cod, salmon, tropical fish and pufferfish swimming in the water within 3 blocks. The catch goes straight into your inventory.
+Press the skill key to catch every cod, salmon, tropical fish, pufferfish and squid swimming in the water within 6 blocks. The catch drops at your feet.
+
+- Looting does not apply to the net – neither from your weapon nor from the workshop.
 
 - Fish from a bucket – in an aquarium, say – are spared.
 - With no fish in reach nothing happens, and the cooldown does not start.

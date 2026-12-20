@@ -11,12 +11,18 @@ import dev.dtp.market.MerchantGoodsModifier;
 import dev.dtp.market.MerchantGoods;
 import net.neoforged.neoforge.event.entity.player.TradeWithVillagerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.trading.ItemCost;
 import java.io.InputStream;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import dev.dtp.block.MilkingStandBlock;
+import dev.dtp.block.MilkingStandBlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.entity.Entity;
+import dev.dtp.registry.ModAttachments;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -27,6 +33,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.IntBinaryOperator;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -79,15 +86,24 @@ import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RailBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.properties.RailShape;
+import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.ComparatorBlock;
 import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -128,19 +144,20 @@ import net.minecraft.world.food.FoodProperties;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerSpawnPhantomsEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import dev.dtp.advancement.UpgradeTrigger;
 import dev.dtp.beacon.BuilderEffects;
 import dev.dtp.beacon.Rebuild;
-import dev.dtp.beacon.ExpeditionPrep;
 import dev.dtp.DtpConfig;
 import dev.dtp.beacon.AnimalHusbandry;
 import dev.dtp.beacon.Beekeeping;
 import dev.dtp.beacon.Farming;
+import dev.dtp.beacon.BeaconEffectSync;
 import dev.dtp.beacon.BeaconLogic;
 import dev.dtp.block.DepositChestBlock;
 import dev.dtp.block.DepositChestBlockEntity;
 import dev.dtp.block.MarketScaleBlockEntity;
+import dev.dtp.block.MarketRailBlock;
+import dev.dtp.block.MarketSwitchBlock;
 import dev.dtp.block.MarketStandBlock;
 import dev.dtp.block.TradeChestBlockEntity;
 import dev.dtp.compat.Compat;
@@ -168,6 +185,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.BeetrootBlock;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.PitcherCropBlock;
 import net.minecraft.world.level.block.StemBlock;
@@ -187,7 +205,8 @@ import dev.dtp.upgrade.HoeHarvest;
 import dev.dtp.upgrade.FishingNet;
 import net.minecraft.world.entity.animal.fish.Cod;
 import dev.dtp.upgrade.ChainBreaker;
-import dev.dtp.upgrade.PickupBoost;
+import dev.dtp.upgrade.ExpeditionPrep;
+import dev.dtp.upgrade.ItemMagnet;
 import dev.dtp.upgrade.UpgradeCosts;
 import dev.dtp.upgrade.TreeLayout;
 import dev.dtp.upgrade.ModuleCooldowns;
@@ -230,6 +249,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.BlockHitResult;
 import dev.dtp.contraband.EndlessTorchItem;
 import dev.dtp.contraband.GunItem;
+import dev.dtp.contraband.JetpackItem;
 import dev.dtp.contraband.OozingRodItem;
 import dev.dtp.contraband.PocketMoneyPouchItem;
 import dev.dtp.contraband.SpawnWandItem;
@@ -270,9 +290,12 @@ public final class DtpGameTests {
     private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, Dtp.MODID);
 
     private static final List<String> TESTS = List.of(
-            "taler_split", "data_loaded", "contract_decay", "market_stock_sale", "deposit_payment", "deposit_redstone", "chest_comparator", "market_redstone", "band_position", "contract_delivery", "market_categories", "board_rotation", "board_flag", "clocks_players", "accepted_contract_clock", "contract_unlock", "workshop_buy", "trade_upgrades", "max_health", "chain_collect", "fortune_silk_touch", "relay_beacon", "nether_lock", "market_event", "market_event_types", "market_fast_recovery", "market_world_bonus", "price_history", "contract_conditions", "contract_condition_delivery", "trade_list_order", "chain_durability", "chain_inventory", "shared_goods", "ominous_banner", "market_minimum", "market_floor_recovery", "market_scale", "market_category_unlock", "market_event_rotation", "player_modules", "rush_kill", "barrier_shield", "area_mining", "skills", "fishing_net", "contract_group_delivery", "contract_tier_scaling", "contract_quality", "contract_template_unlock", "contract_random_potions", "animal_husbandry", "beekeeping", "farming", "server_rules", "beacon_building", "rebuild", "expedition_prep", "updraft", "farm_upgrades", "crop_fortune", "enchant_bonuses", "fishing_finds_syntax", "fishing_finds_entries", "fishing_treasure", "double_bobbers", "anvil_cap", "workshop_layout", "beacon_layout", "contract_random_enchantments", "blackmarket_upgrade", "blackmarket_rejects", "blackmarket_daily_limit", "blackmarket_outcomes", "repair_station_quote", "repair_station_rejects", "repair_station_repair", "scam_curse_contract", "scam_curse_anvil", "scam_curse_tags", "toll_curse_pay", "toll_curse_no_coins", "toll_curse_chain", "toll_curse_unbreaking", "toll_curse_tags", "blackmarket_chance", "blackmarket_lure", "blackmarket_offers", "blackmarket_no_arbitrage", "contraband_crate_open", "structure_finds_table", "structure_finds_chest", "structure_taler", "contraband_use", "contraband_recharge", "contraband_protection", "supplies_amethyst_catalyst", "supplies_rain_catalyst", "supplies_return_scroll", "contraband_watch_bell", "contraband_oozing_rod", "contraband_spawn_wand", "contraband_pocket_money_pouch", "contraband_gun", "contraband_endless_torch", "beacon_recipe", "guide_grids", "onboarding", "guide_files", "guide_parser", "remote_delivery", "contract_clock_lines", "contract_clock_binding", "chunk_loader", "slot_machine_odds", "slot_machine_payout", "slot_machine_spin", "recycler_process", "recycler_rejects", "recycler_menu", "recycler_chance", "recycling_data", "scrap_tradable", "statistics_sales", "statistics_seed", "statistics_snapshot", "statistics_income", "advancements_loaded", "data_files_valid", "compat_optional", "merchant_goods_offers", "merchant_goods_hero_gift", "merchant_goods_blocked", "merchant_goods_combine", "merchant_goods_pool");
+            "taler_split", "data_loaded", "contract_decay", "market_stock_sale", "deposit_payment", "deposit_redstone", "chest_comparator", "market_redstone", "band_position", "contract_delivery", "market_categories", "board_rotation", "contract_no_repeat", "board_flag", "clocks_players", "accepted_contract_clock", "contract_unlock", "workshop_buy", "trade_upgrades", "max_health", "chain_collect", "fortune_silk_touch", "relay_beacon", "nether_lock", "market_event", "market_event_types", "market_fast_recovery", "market_world_bonus", "price_history", "contract_conditions", "contract_condition_delivery", "trade_list_order", "chain_durability", "chain_inventory", "shared_goods", "ominous_banner", "market_minimum", "market_floor_recovery", "market_scale", "market_category_unlock", "market_event_rotation", "player_modules", "rush_kill", "barrier_shield", "area_mining", "skills", "fishing_net", "contract_group_delivery", "contract_tier_scaling", "contract_quality", "contract_template_unlock", "contract_random_potions", "animal_husbandry", "beekeeping", "farming", "server_rules", "beacon_building", "rebuild", "expedition_prep", "updraft", "farm_upgrades", "crop_fortune", "enchant_bonuses", "fishing_finds_syntax", "fishing_finds_entries", "fishing_treasure", "double_bobbers", "anvil_cap", "workshop_layout", "beacon_layout", "contract_random_enchantments", "blackmarket_upgrade", "blackmarket_rejects", "blackmarket_daily_limit", "blackmarket_outcomes", "repair_station_quote", "repair_station_rejects", "repair_station_repair", "scam_curse_contract", "scam_curse_anvil", "scam_curse_tags", "toll_curse_pay", "toll_curse_no_coins", "toll_curse_chain", "toll_curse_unbreaking", "toll_curse_tags", "blackmarket_chance", "blackmarket_lure", "blackmarket_offers", "blackmarket_trader_defense", "blackmarket_no_arbitrage", "contraband_crate_open", "structure_finds_table", "structure_finds_chest", "structure_taler", "contraband_use", "contraband_recharge", "contraband_protection", "supplies_amethyst_catalyst", "supplies_rain_catalyst", "supplies_return_scroll", "contraband_watch_bell", "contraband_oozing_rod", "contraband_spawn_wand", "contraband_pocket_money_pouch", "contraband_gun", "contraband_endless_torch", "contraband_jetpack", "beacon_recipe", "guide_grids", "onboarding", "guide_files", "guide_parser", "remote_delivery", "contract_clock_lines", "contract_clock_binding", "chunk_loader", "slot_machine_odds", "slot_machine_payout", "slot_machine_spin", "milking_stand", "recycler_process", "recycler_rejects", "recycler_menu", "recycler_chance", "recycling_data", "scrap_tradable", "statistics_sales", "statistics_seed", "statistics_snapshot", "statistics_income", "advancements_loaded", "data_files_valid", "compat_optional", "merchant_goods_offers", "merchant_goods_hero_gift", "merchant_goods_blocked", "merchant_goods_combine", "merchant_goods_pool", "market_rail_storage", "market_rail_redstone", "market_rail_contract", "market_rail_brakes", "market_rail_departure", "storage_item_capability", "market_rail_lever", "market_rail_arrow", "market_rail_pass_empty", "market_switch_match", "market_switch_no_match", "market_switch_empty", "market_switch_merge", "market_switch_reverse", "market_switch_state");
+    /** Fahr-Tests mit Loren, die zur Sicherheit auf tickende Entities warten (siehe whenEntitiesTick), mit längerer Frist. */
+    private static final List<String> SLOW = List.of("market_rail_brakes", "market_rail_departure", "market_rail_lever", "market_rail_pass_empty", "market_switch_match", "market_switch_no_match", "market_switch_empty", "market_switch_merge", "market_switch_reverse");
+    private static final int SLOW_TICKS = 300;
     /** Tests mit Umkreissuche laufen je in einer eigenen Runde, damit keine Kisten benachbarter Tests mitzählen. */
-    private static final List<String> ISOLATED = List.of("market_stock_sale", "deposit_payment", "deposit_redstone", "chest_comparator", "market_redstone", "contract_delivery", "contract_unlock", "workshop_buy", "chain_collect", "relay_beacon", "nether_lock", "market_event", "market_event_types", "market_fast_recovery", "market_world_bonus", "price_history", "contract_condition_delivery", "chain_durability", "chain_inventory", "shared_goods", "ominous_banner", "market_minimum", "market_floor_recovery", "market_scale", "market_category_unlock", "market_event_rotation", "player_modules", "contract_group_delivery", "contract_template_unlock", "animal_husbandry", "beekeeping", "farming", "server_rules", "beacon_building", "rebuild", "expedition_prep", "blackmarket_lure", "contraband_watch_bell", "contraband_pocket_money_pouch", "contraband_gun", "supplies_return_scroll", "supplies_rain_catalyst", "remote_delivery", "chunk_loader", "slot_machine_spin", "recycler_process", "recycler_menu", "scrap_tradable", "statistics_sales", "compat_optional");
+    private static final List<String> ISOLATED = List.of("market_stock_sale", "blackmarket_trader_defense", "contract_no_repeat", "deposit_payment", "deposit_redstone", "chest_comparator", "market_redstone", "contract_delivery", "contract_unlock", "workshop_buy", "chain_collect", "relay_beacon", "nether_lock", "market_event", "market_event_types", "market_fast_recovery", "market_world_bonus", "price_history", "contract_condition_delivery", "chain_durability", "chain_inventory", "shared_goods", "ominous_banner", "market_minimum", "market_floor_recovery", "market_scale", "market_category_unlock", "market_event_rotation", "player_modules", "contract_group_delivery", "contract_template_unlock", "animal_husbandry", "beekeeping", "farming", "server_rules", "beacon_building", "rebuild", "blackmarket_lure", "contraband_watch_bell", "contraband_pocket_money_pouch", "contraband_gun", "supplies_return_scroll", "supplies_rain_catalyst", "remote_delivery", "chunk_loader", "slot_machine_spin", "recycler_process", "recycler_menu", "scrap_tradable", "statistics_sales", "compat_optional", "market_rail_storage", "market_rail_redstone", "market_rail_contract", "market_rail_brakes", "market_rail_departure", "storage_item_capability", "market_rail_lever", "market_rail_pass_empty", "market_switch_match", "market_switch_no_match", "market_switch_empty", "market_switch_merge", "market_switch_reverse", "market_switch_state");
 
     static {
         FUNCTIONS.register("merchant_goods_offers", () -> DtpGameTests::merchantGoodsOffers);
@@ -304,6 +327,7 @@ public final class DtpGameTests {
         FUNCTIONS.register("blackmarket_chance", () -> DtpGameTests::blackmarketChance);
         FUNCTIONS.register("blackmarket_lure", () -> DtpGameTests::blackmarketLure);
         FUNCTIONS.register("blackmarket_offers", () -> DtpGameTests::blackmarketOffers);
+        FUNCTIONS.register("blackmarket_trader_defense", () -> DtpGameTests::blackmarketTraderDefense);
         FUNCTIONS.register("blackmarket_no_arbitrage", () -> DtpGameTests::blackmarketNoArbitrage);
         FUNCTIONS.register("contraband_crate_open", () -> DtpGameTests::contrabandCrateOpen);
         FUNCTIONS.register("structure_finds_table", () -> DtpGameTests::structureFindsTable);
@@ -321,6 +345,7 @@ public final class DtpGameTests {
         FUNCTIONS.register("contraband_pocket_money_pouch", () -> DtpGameTests::contrabandPocketMoneyPouch);
         FUNCTIONS.register("contraband_gun", () -> DtpGameTests::contrabandGun);
         FUNCTIONS.register("contraband_endless_torch", () -> DtpGameTests::contrabandEndlessTorch);
+        FUNCTIONS.register("contraband_jetpack", () -> DtpGameTests::contrabandJetpack);
         FUNCTIONS.register("data_loaded", () -> DtpGameTests::dataLoaded);
         FUNCTIONS.register("beacon_recipe", () -> DtpGameTests::beaconRecipe);
         FUNCTIONS.register("guide_grids", () -> DtpGameTests::guideGrids);
@@ -333,6 +358,21 @@ public final class DtpGameTests {
         FUNCTIONS.register("deposit_redstone", () -> DtpGameTests::depositRedstone);
         FUNCTIONS.register("chest_comparator", () -> DtpGameTests::chestComparator);
         FUNCTIONS.register("market_redstone", () -> DtpGameTests::marketRedstone);
+        FUNCTIONS.register("market_rail_storage", () -> DtpGameTests::marketRailStorage);
+        FUNCTIONS.register("market_rail_redstone", () -> DtpGameTests::marketRailRedstone);
+        FUNCTIONS.register("market_rail_contract", () -> DtpGameTests::marketRailContract);
+        FUNCTIONS.register("market_rail_brakes", () -> DtpGameTests::marketRailBrakes);
+        FUNCTIONS.register("market_rail_departure", () -> DtpGameTests::marketRailDeparture);
+        FUNCTIONS.register("storage_item_capability", () -> DtpGameTests::storageItemCapability);
+        FUNCTIONS.register("market_rail_lever", () -> DtpGameTests::marketRailLever);
+        FUNCTIONS.register("market_rail_arrow", () -> DtpGameTests::marketRailArrow);
+        FUNCTIONS.register("market_rail_pass_empty", () -> DtpGameTests::marketRailPassEmpty);
+        FUNCTIONS.register("market_switch_match", () -> DtpGameTests::marketSwitchMatch);
+        FUNCTIONS.register("market_switch_no_match", () -> DtpGameTests::marketSwitchNoMatch);
+        FUNCTIONS.register("market_switch_empty", () -> DtpGameTests::marketSwitchEmpty);
+        FUNCTIONS.register("market_switch_merge", () -> DtpGameTests::marketSwitchMerge);
+        FUNCTIONS.register("market_switch_reverse", () -> DtpGameTests::marketSwitchReverse);
+        FUNCTIONS.register("market_switch_state", () -> DtpGameTests::marketSwitchState);
         FUNCTIONS.register("band_position", () -> DtpGameTests::bandPosition);
         FUNCTIONS.register("contract_delivery", () -> DtpGameTests::contractDelivery);
         FUNCTIONS.register("market_categories", () -> DtpGameTests::marketCategories);
@@ -372,6 +412,8 @@ public final class DtpGameTests {
         FUNCTIONS.register("skills", () -> DtpGameTests::skills);
         FUNCTIONS.register("fishing_net", () -> DtpGameTests::fishingNet);
         FUNCTIONS.register("farm_upgrades", () -> DtpGameTests::farmUpgrades);
+        FUNCTIONS.register("milking_stand", () -> DtpGameTests::milkingStand);
+        FUNCTIONS.register("contract_no_repeat", () -> DtpGameTests::contractNoRepeat);
         FUNCTIONS.register("crop_fortune", () -> DtpGameTests::cropFortune);
         FUNCTIONS.register("enchant_bonuses", () -> DtpGameTests::enchantBonuses);
         FUNCTIONS.register("fishing_finds_syntax", () -> DtpGameTests::fishingFindsSyntax);
@@ -445,8 +487,7 @@ public final class DtpGameTests {
     }
 
     /**
-     * Attribut-Effekte: Baumeister-Reichweite, Wegebonus des Stallmeisters nur auf Trampelpfad, Federfall halbiert, keine
-     * Phantome, Reittempo am gelenkten Pferd und Schwein (und wieder weg nach dem Absteigen), Reittiere ohne Fallschaden,
+     * Attribut-Effekte: Baumeister-Reichweite, Federfall halbiert, keine Phantome, kein Tempo zu Fuß auf Wegen, Reittempo am gelenkten Pferd und Schwein (und wieder weg nach dem Absteigen), Reittiere ohne Fallschaden,
      * der Glückliche Ghast bekommt sein Tempo auf FLYING_SPEED; Ruhe nach dem Absteigen, beendet durch Aufsteigen und Leine.
      */
     private static void beaconBuilding(GameTestHelper helper) {
@@ -455,7 +496,7 @@ public final class DtpGameTests {
         List<ServerUpgrade> effects = List.of(ServerUpgrade.EFFECT_BUILDER, ServerUpgrade.EFFECT_FEATHER_FALL,
                 ServerUpgrade.EFFECT_QUIET_NIGHTS, ServerUpgrade.EFFECT_STABLEMASTER);
         for (ServerUpgrade effect : List.of(ServerUpgrade.EFFECT_BUILDER, ServerUpgrade.EFFECT_FEATHER_FALL, ServerUpgrade.EFFECT_STABLEMASTER,
-                ServerUpgrade.EFFECT_QUIET_NIGHTS, ServerUpgrade.EFFECT_EXPEDITION)) {
+                ServerUpgrade.EFFECT_QUIET_NIGHTS)) {
             helper.assertTrue(effect.isEffect() && !effect.isVanillaEffect(), effect.id + " is an own beacon effect");
             helper.assertTrue(UpgradeCosts.get(effect) != null, effect.id + " has costs in the datapack");
         }
@@ -465,20 +506,15 @@ public final class DtpGameTests {
             BlockPos floor = helper.absolutePos(floorRel);
             helper.setBlock(floorRel, Blocks.DIRT_PATH);
             player.snapTo(floor.getX() + 0.5, floor.getY() + 0.9375, floor.getZ() + 0.5, 0f, 0f);
+            double walkSpeed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
             helper.assertTrue(BeaconLogic.effectsAt(server, player.blockPosition()).containsAll(effects), "all effects work at the beacon");
 
             double reach = player.getAttributeBaseValue(Attributes.BLOCK_INTERACTION_RANGE);
             BuilderEffects.update(player, new HashSet<>());
             helper.assertTrue(player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) == reach + DtpConfig.BUILDER_REACH.get(),
                     "master builder adds reach: " + player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE));
-            helper.assertTrue(player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(BuilderEffects.ROAD_ID) != null,
-                    "on a dirt path the stablemaster's road bonus applies on foot");
-
-            helper.setBlock(floorRel, Blocks.STONE);
-            player.snapTo(floor.getX() + 0.5, floor.getY() + 1.0, floor.getZ() + 0.5, 0f, 0f);
-            BuilderEffects.update(player, new HashSet<>());
-            helper.assertTrue(player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(BuilderEffects.ROAD_ID) == null,
-                    "on stone there is no road bonus");
+            helper.assertTrue(player.getAttributeValue(Attributes.MOVEMENT_SPEED) == walkSpeed,
+                    "the stablemaster gives no speed on foot, not even on a dirt path");
 
             LivingFallEvent fall = NeoForge.EVENT_BUS.post(new LivingFallEvent(player, 10, 1f));
             helper.assertTrue(Math.abs(fall.getDamageMultiplier() - DtpConfig.FALL_DAMAGE_PERCENT.get() / 100f) < 1e-6,
@@ -602,37 +638,39 @@ public final class DtpGameTests {
         helper.succeed();
     }
 
-    /** Expeditionsvorbereitung: Trank doppelt so lang, mit erzwungenem Wurf bleibt er erhalten, Brot sättigt stärker. */
+    /**
+     * Modul Expeditionsvorbereitung: wirkt nur ausgerüstet, dann überall; Trank länger, mit gelingendem Wurf bleibt er
+     * erhalten, Brot sättigt stärker.
+     */
     private static void expeditionPrep(GameTestHelper helper) {
-        int oldChance = DtpConfig.POTION_KEEP_CHANCE.get();
-        withBeaconEffects(helper, List.of(ServerUpgrade.EFFECT_EXPEDITION), () -> {
-            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-            BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
-            player.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0f, 0f);
-            ItemStack potion = PotionContents.createItemStack(Items.POTION, Potions.STRENGTH);
-            ExpeditionPrep.extendPotion(player, potion);
-            MobEffectInstance strength = player.getEffect(MobEffects.STRENGTH);
-            int expected = 3600 * DtpConfig.POTION_DURATION_PERCENT.get() / 100;
-            helper.assertTrue(strength != null && strength.getDuration() == expected,
-                    "the strength potion lasts " + expected + " ticks, got " + (strength == null ? "none" : strength.getDuration()));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.assertTrue(PlayerUpgrade.EXPEDITION.isModule() && !PlayerUpgrade.EXPEDITION.isSkill()
+                && PlayerUpgradeDefinitions.get(PlayerUpgrade.EXPEDITION) != null, "expedition prep is a module from the datapack");
+        helper.assertTrue(ServerUpgrade.byId("effect_expedition") == null, "expedition prep is no beacon effect any more");
+        ItemStack potion = PotionContents.createItemStack(Items.POTION, Potions.STRENGTH);
+        helper.assertFalse(ExpeditionPrep.active(player) || ExpeditionPrep.keepsPotion(player, 0), "without the module nothing happens");
+        PlayerUpgrades.of(player).setLevel(PlayerUpgrade.EXPEDITION, 1);
+        helper.assertFalse(ExpeditionPrep.active(player), "an owned module does nothing until equipped");
 
-            try {
-                DtpConfig.POTION_KEEP_CHANCE.set(100);
-                LivingEntityUseItemEvent.Finish finish = NeoForge.EVENT_BUS.post(
-                        new LivingEntityUseItemEvent.Finish(player, potion.copy(), 0, new ItemStack(Items.GLASS_BOTTLE)));
-                helper.assertTrue(finish.getResultStack().is(Items.POTION), "with a lucky roll the potion is kept");
-            } finally {
-                DtpConfig.POTION_KEEP_CHANCE.set(oldChance);
-            }
+        equip(player, PlayerUpgrade.EXPEDITION);
+        helper.assertTrue(ExpeditionPrep.active(player), "the equipped module works anywhere, no beacon needed");
+        ExpeditionPrep.extendPotion(player, potion);
+        MobEffectInstance strength = player.getEffect(MobEffects.STRENGTH);
+        int expected = (int) (3600 * param(PlayerUpgrade.EXPEDITION, "potion_duration", 1) / 100);
+        helper.assertTrue(strength != null && strength.getDuration() == expected,
+                "the strength potion lasts " + expected + " ticks, got " + (strength == null ? "none" : strength.getDuration()));
 
-            FoodProperties bread = new ItemStack(Items.BREAD).get(DataComponents.FOOD);
-            player.getFoodData().setFoodLevel(20);
-            player.getFoodData().setSaturation(0f);
-            ExpeditionPrep.feed(player, bread);
-            float extra = bread.saturation() * DtpConfig.FOOD_SATURATION_BONUS.get() / 100f;
-            helper.assertTrue(Math.abs(player.getFoodData().getSaturationLevel() - extra) < 1e-4,
-                    "bread saturates more: " + player.getFoodData().getSaturationLevel());
-        });
+        int chance = (int) param(PlayerUpgrade.EXPEDITION, "potion_keep_chance", 1);
+        helper.assertTrue(ExpeditionPrep.keepsPotion(player, chance - 1), "a lucky roll keeps the potion");
+        helper.assertFalse(ExpeditionPrep.keepsPotion(player, chance), "a roll on the chance does not");
+
+        FoodProperties bread = new ItemStack(Items.BREAD).get(DataComponents.FOOD);
+        player.getFoodData().setFoodLevel(20);
+        player.getFoodData().setSaturation(0f);
+        ExpeditionPrep.feed(player, bread);
+        float extra = bread.saturation() * (float) param(PlayerUpgrade.EXPEDITION, "saturation_bonus", 1) / 100f;
+        helper.assertTrue(Math.abs(player.getFoodData().getSaturationLevel() - extra) < 1e-4,
+                "bread saturates more: " + player.getFoodData().getSaturationLevel());
         helper.succeed();
     }
 
@@ -1143,7 +1181,7 @@ public final class DtpGameTests {
             Holder<TestEnvironmentDefinition<?>> env = ISOLATED.contains(name) ? event.registerEnvironment(id("isolated_" + name)) : shared;
             event.registerTest(id(name), new FunctionGameTestInstance(
                     ResourceKey.create(Registries.TEST_FUNCTION, id(name)),
-                    new TestData<>(env, Identifier.withDefaultNamespace("empty"), 100, 0, true)));
+                    new TestData<>(env, Identifier.withDefaultNamespace("empty"), SLOW.contains(name) ? SLOW_TICKS : 100, 0, true)));
         }
     }
 
@@ -1173,13 +1211,16 @@ public final class DtpGameTests {
         BlockPos oldBeacon = progress.beaconPos();
         boolean oldStarted = progress.started();
         int oldBorder = progress.level(ServerUpgrade.BORDER);
+        int oldRemoval = progress.level(ServerUpgrade.BORDER_REMOVAL);
         progress.setBeacon(helper.absolutePos(BlockPos.ZERO), true);
         progress.setLevel(ServerUpgrade.BORDER, 0);
+        progress.setLevel(ServerUpgrade.BORDER_REMOVAL, 0);
         try {
             body.run();
         } finally {
             progress.setBeacon(oldBeacon, oldStarted);
             progress.setLevel(ServerUpgrade.BORDER, oldBorder);
+            progress.setLevel(ServerUpgrade.BORDER_REMOVAL, oldRemoval);
         }
     }
 
@@ -1209,12 +1250,12 @@ public final class DtpGameTests {
         for (String recipe : List.of("copper_pouch_from_copper_taler", "copper_taler_from_copper_pouch",
                 "gold_sack_from_gold_pouch", "silver_taler_from_copper_sack",
                 "market_stand", "trade_chest", "bulletin_board", "deposit_chest", "upgrade_table", "repair_station", "relay_beacon", "market_scale",
-                "beacon", "guide", "slot_machine", "statistics_board", "recycler")) {
+                "beacon", "guide", "slot_machine", "statistics_board", "recycler", "market_rail", "market_switch")) {
             helper.assertTrue(level.recipeAccess().byKey(ResourceKey.create(Registries.RECIPE, id(recipe))).isPresent(),
                     "recipe missing: " + recipe);
         }
         for (String block : List.of("market_stand", "trade_chest", "bulletin_board", "deposit_chest", "upgrade_table", "repair_station", "relay_beacon", "slot_machine",
-                "statistics_board", "recycler")) {
+                "statistics_board", "recycler", "market_rail", "market_switch")) {
             LootTable table = level.getServer().reloadableRegistries().getLootTable(
                     ResourceKey.create(Registries.LOOT_TABLE, id("blocks/" + block)));
             helper.assertTrue(table != LootTable.EMPTY, "loot table missing: " + block);
@@ -1315,6 +1356,446 @@ public final class DtpGameTests {
         helper.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
         helper.assertTrue(trade.getItem(1).getCount() == 10 && deposit.balance() == afterFirst, "no second sale while powered");
         cleanup(helper, tradeRel, depositRel, marketRel, marketRel.above(), new BlockPos(1, 1, 1));
+        helper.succeed();
+    }
+
+    // --- Marktgleis: Kistenloren als Warenlager ---------------------------------------------------------------
+    // Die Tests bauen auf y = 2 und legen Stein darunter, damit die Schienen halten.
+
+    /** Setzt eine Schiene in Ost-West-Richtung samt Stein darunter; ein Marktgleis mit Pfeil nach Osten. */
+    private static void rail(GameTestHelper helper, BlockPos rel, boolean market) {
+        rail(helper, rel, market, false);
+    }
+
+    /** Wie oben; {@code west}: Pfeil des Marktgleises nach Westen. */
+    private static void rail(GameTestHelper helper, BlockPos rel, boolean market, boolean west) {
+        helper.setBlock(rel.below(), Blocks.STONE);
+        helper.setBlock(rel, market
+                ? ModBlocks.MARKET_RAIL.get().defaultBlockState().setValue(MarketRailBlock.SHAPE, RailShape.EAST_WEST)
+                        .setValue(MarketRailBlock.REVERSED, west)
+                : Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.EAST_WEST));
+    }
+
+    /** Eine stehende Kistenlore auf der Schiene bei {@code rel} mit diesem Inhalt. */
+    private static MinecartChest cart(GameTestHelper helper, BlockPos rel, ItemStack... content) {
+        MinecartChest cart = helper.spawn(EntityTypes.CHEST_MINECART, rel);
+        for (int i = 0; i < content.length; i++) {
+            cart.setItem(i, content[i]);
+        }
+        return cart;
+    }
+
+    /** Räumt Loren (ohne Drops), Schienen samt Unterbau und die übrigen Blöcke ab. */
+    private static void cleanupRails(GameTestHelper helper, List<MinecartChest> carts, List<BlockPos> rails, BlockPos... blocks) {
+        for (MinecartChest cart : carts) {
+            cart.clearContent();
+            cart.discard();
+        }
+        for (BlockPos rel : rails) {
+            helper.setBlock(rel, Blocks.AIR);
+            helper.setBlock(rel.below(), Blocks.AIR);
+        }
+        cleanup(helper, blocks);
+    }
+
+    private static boolean departing(GameTestHelper helper, BlockPos rel) {
+        BlockState state = helper.getBlockState(rel);
+        return state.getValue(MarketRailBlock.DEPARTING) && state.getValue(MarketRailBlock.POWERED);
+    }
+
+    /**
+     * Eine Kistenlore auf einem Marktgleis in Reichweite zählt wie eine Trade-Chest; auf einer normalen Schiene
+     * oder außerhalb der Reichweite zählt sie nicht. Bleibt Unverkäufliches liegen, bleibt die Lore stehen; wird
+     * sie leer, bestromt sich das Gleis selbst.
+     */
+    private static void marketRailStorage(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        int radius = DtpConfig.TRADE_CHEST_RADIUS.get();
+        BlockPos marketRel = new BlockPos(2, 2, 2);
+        BlockPos depositRel = new BlockPos(3, 2, 2);
+        BlockPos stationRel = new BlockPos(1, 2, 2);
+        BlockPos plainRel = new BlockPos(2, 2, 1);
+        BlockPos farRel = new BlockPos(2, 2, 2 + radius + 1);
+        rail(helper, stationRel, true);
+        rail(helper, plainRel, false);
+        rail(helper, farRel, true);
+        helper.setBlock(depositRel, ModBlocks.DEPOSIT_CHEST.get());
+        DepositChestBlockEntity deposit = helper.getBlockEntity(depositRel, DepositChestBlockEntity.class);
+        MinecartChest station = cart(helper, stationRel, new ItemStack(Items.WHEAT, 64), new ItemStack(Items.DIAMOND_SWORD));
+        MinecartChest plain = cart(helper, plainRel, new ItemStack(Items.WHEAT, 10));
+        MinecartChest far = cart(helper, farRel, new ItemStack(Items.WHEAT, 10));
+        BlockPos market = helper.absolutePos(marketRel);
+
+        Sales.StorageCount count = Sales.countStorages(level, market);
+        helper.assertTrue(count.chests() == 0 && count.carts() == 1, "only the cart on the market rail in range counts: " + count);
+        List<Sales.StockLine> stock = Sales.stock(level, market);
+        helper.assertTrue(stock.size() == 1 && stock.get(0).count() == 64, "stock lists the 64 wheat of the station cart: " + stock);
+
+        Sales.Result result = Sales.sellFromChests(level, market, null, null);
+        helper.assertTrue(result.count() == 64 && deposit.balance() == result.revenue() && result.revenue() > 0,
+                "the station cart is sold into the deposit chest: " + result + ", deposit " + deposit.balance());
+        helper.assertTrue(station.getItem(1).is(Items.DIAMOND_SWORD) && station.getItem(0).isEmpty(), "the sword stays in the cart");
+        helper.assertTrue(plain.getItem(0).getCount() == 10 && far.getItem(0).getCount() == 10, "other carts keep their wheat");
+        helper.assertFalse(departing(helper, stationRel), "a cart with leftovers stays");
+
+        station.clearContent();
+        station.setItem(0, new ItemStack(Items.WHEAT, 32));
+        Sales.sellFromChests(level, market, null, null);
+        helper.assertTrue(station.isEmpty(), "the cart is sold empty");
+        helper.assertTrue(departing(helper, stationRel), "the market rail powers itself for the empty cart");
+        helper.assertFalse(helper.getBlockState(farRel).getValue(MarketRailBlock.POWERED), "the far rail is untouched");
+        cleanupRails(helper, List.of(station, plain, far), List.of(stationRel, plainRel, farRel), depositRel);
+        helper.succeed();
+    }
+
+    /** Redstone am Marktstand verkauft einen Stapel aus der Lore; der letzte Stapel schickt sie los. */
+    private static void marketRailRedstone(GameTestHelper helper) {
+        BlockPos marketRel = new BlockPos(2, 2, 2);
+        BlockPos depositRel = new BlockPos(3, 2, 2);
+        BlockPos stationRel = new BlockPos(1, 2, 2);
+        rail(helper, stationRel, true);
+        helper.setBlock(depositRel, ModBlocks.DEPOSIT_CHEST.get());
+        helper.setBlock(marketRel, ModBlocks.MARKET_STAND.get());
+        DepositChestBlockEntity deposit = helper.getBlockEntity(depositRel, DepositChestBlockEntity.class);
+        MinecartChest station = cart(helper, stationRel, new ItemStack(Items.WHEAT, 64), new ItemStack(Items.WHEAT, 10));
+
+        helper.setBlock(marketRel.above(), Blocks.REDSTONE_BLOCK);
+        helper.assertTrue(station.getItem(0).isEmpty() && station.getItem(1).getCount() == 10, "exactly the first stack is sold");
+        helper.assertTrue(deposit.balance() > 0, "revenue lands in the deposit chest");
+        helper.assertFalse(departing(helper, stationRel), "the cart is not empty yet");
+
+        helper.setBlock(marketRel.above(), Blocks.AIR);
+        helper.setBlock(marketRel.above(), Blocks.REDSTONE_BLOCK);
+        helper.assertTrue(station.isEmpty(), "the second pulse sells the rest");
+        helper.assertTrue(departing(helper, stationRel), "the empty cart leaves");
+        cleanupRails(helper, List.of(station), List.of(stationRel), depositRel, marketRel, marketRel.above());
+        helper.succeed();
+    }
+
+    /** Contracts werden auch aus einer Lore auf dem Marktgleis beliefert; ist sie danach leer, fährt sie ab. */
+    private static void marketRailContract(GameTestHelper helper) {
+        BlockPos boardRel = new BlockPos(2, 2, 2);
+        BlockPos depositRel = new BlockPos(3, 2, 2);
+        BlockPos stationRel = new BlockPos(1, 2, 2);
+        rail(helper, stationRel, true);
+        helper.setBlock(depositRel, ModBlocks.DEPOSIT_CHEST.get());
+        MinecartChest station = cart(helper, stationRel, new ItemStack(Items.WHEAT, 64), new ItemStack(Items.WHEAT, 36));
+        ServerLevel level = helper.getLevel();
+        BlockPos board = helper.absolutePos(boardRel);
+        double day = MarketData.get(level.getServer()).contractDay();
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Contract contract = Contract.offer(Identifier.withDefaultNamespace("wheat"), DataComponentMatchers.ANY, 150, 1000, 1, day);
+        Contracts.of(player).accepted().add(contract);
+
+        helper.assertTrue(Sales.countForDelivery(level, board, s -> s.is(Items.WHEAT)) == 100, "the board sees the wheat in the cart");
+        withTerritory(helper, () -> Contracts.deliver(level, board, player, contract.id()));
+        helper.assertTrue(Contracts.of(player).accepted().get(0).delivered() == 100, "100 delivered from the cart");
+        helper.assertTrue(station.isEmpty(), "delivered items leave the cart");
+        helper.assertTrue(departing(helper, stationRel), "the cart emptied by the delivery leaves");
+        Contracts.of(player).accepted().clear();
+        cleanupRails(helper, List.of(station), List.of(stationRel), depositRel);
+        helper.succeed();
+    }
+
+    /**
+     * Ecke (relativ, y = 0) des Chunks, in dem die Testfläche liegt. Die Fläche ist winzig; das Framework lädt nur
+     * ihren Chunk so, dass Entities sicher ticken. Fahr-Tests bauen ihre Gleise deshalb ganz in diesen Chunk —
+     * in einem Nachbarchunk stand eine Lore je nach Lage des Tests still, weil dessen Entities zu spät geladen waren.
+     */
+    private static BlockPos chunkCorner(GameTestHelper helper) {
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO);
+        BlockPos corner = new BlockPos(SectionPos.sectionToBlockCoord(SectionPos.blockToSectionCoord(origin.getX())), origin.getY(),
+                SectionPos.sectionToBlockCoord(SectionPos.blockToSectionCoord(origin.getZ())));
+        return helper.relativePos(corner);
+    }
+
+    /** Startet {@code body}, sobald an allen Positionen Entities ticken — zur Sicherheit, falls der Chunk noch lädt. */
+    private static void whenEntitiesTick(GameTestHelper helper, List<BlockPos> rels, Runnable body) {
+        // Als Sequenz, nicht per onEachTick: Was body per runAfterDelay/onEachTick einplant, landet in der Map, die
+        // der Testlauf beim Abarbeiten von onEachTick gerade durchläuft — bei vielen Einträgen stürzt er dann ab.
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(rels.stream().allMatch(rel -> helper.getLevel().isPositionEntityTicking(helper.absolutePos(rel))),
+                        "entities tick on the whole track"))
+                .thenExecute(body);
+    }
+
+    /**
+     * Ein unbestromtes Marktgleis bremst eine anrollende Lore bis zum Stillstand; die Schienen gehen dahinter weiter.
+     * Mit Inhalt bleibt sie auch nach der Pause einer leeren Lore stehen.
+     */
+    private static void marketRailBrakes(GameTestHelper helper) {
+        BlockPos o = chunkCorner(helper);
+        List<BlockPos> rails = new ArrayList<>();
+        for (int x = 0; x <= 6; x++) {
+            BlockPos rel = o.offset(x, 2, 1);
+            rail(helper, rel, x == 3);
+            rails.add(rel);
+        }
+        whenEntitiesTick(helper, rails, () -> {
+            MinecartChest cart = cart(helper, o.offset(6, 2, 1), new ItemStack(Items.WHEAT, 64));
+            helper.runAfterDelay(2, () -> cart.push(-0.4, 0, 0));
+            Runnable standing = () -> {
+                BlockPos at = helper.relativePos(cart.blockPosition()).subtract(o);
+                helper.assertTrue(at.getX() == 3, "the cart stops on the market rail, found it at " + at);
+                helper.assertTrue(cart.getDeltaMovement().horizontalDistance() < 0.01, "the cart stands still: " + cart.getDeltaMovement());
+            };
+            helper.startSequence()
+                    .thenWaitUntil(standing)
+                    .thenIdle(MarketRailBlock.PAUSE_TICKS * 2)
+                    .thenExecute(standing)
+                    .thenExecute(() -> cleanupRails(helper, List.of(cart), rails))
+                    .thenSucceed();
+        });
+    }
+
+    /** Eine leere Lore hält am Marktgleis kurz an und fährt dann in Pfeilrichtung (hier Westen) weiter. */
+    private static void marketRailPassEmpty(GameTestHelper helper) {
+        BlockPos o = chunkCorner(helper);
+        List<BlockPos> rails = new ArrayList<>();
+        for (int x = 0; x <= 6; x++) {
+            BlockPos rel = o.offset(x, 2, 1);
+            rail(helper, rel, x == 3, true);
+            rails.add(rel);
+        }
+        whenEntitiesTick(helper, rails, () -> {
+            MinecartChest cart = cart(helper, o.offset(6, 2, 1));
+            helper.runAfterDelay(2, () -> cart.push(-0.4, 0, 0));
+            boolean[] paused = {false};
+            helper.onEachTick(() -> {
+                if (helper.relativePos(cart.blockPosition()).subtract(o).getX() == 3 && cart.getDeltaMovement().horizontalDistance() < 1.0E-4) {
+                    paused[0] = true;
+                }
+            });
+            helper.succeedWhen(() -> {
+                BlockPos at = helper.relativePos(cart.blockPosition()).subtract(o);
+                helper.assertTrue(paused[0], "the empty cart stops on the market rail first, now at " + at);
+                helper.assertTrue(at.getX() <= 1, "the empty cart carries on westwards, found it at " + at);
+                cleanupRails(helper, List.of(cart), rails);
+            });
+        });
+    }
+
+    /**
+     * Ohne Prellbock: Die leer verkaufte Lore fährt in Pfeilrichtung (Osten) vom Marktgleis los, die Lore mit
+     * Unverkäuflichem bleibt stehen. Zwei Gleise, beide in Reichweite des Marktstands; westlich der Marktgleise ist frei.
+     */
+    private static void marketRailDeparture(GameTestHelper helper) {
+        BlockPos o = chunkCorner(helper);
+        ServerLevel level = helper.getLevel();
+        BlockPos marketRel = o.offset(1, 2, 2);
+        BlockPos depositRel = o.offset(0, 2, 2);
+        List<BlockPos> rails = new ArrayList<>();
+        for (int z : new int[] {1, 3}) {
+            for (int x = 8; x >= 1; x--) {
+                BlockPos rel = o.offset(x, 2, z);
+                rail(helper, rel, x == 1);
+                rails.add(rel);
+            }
+        }
+        helper.setBlock(marketRel, ModBlocks.MARKET_STAND.get());
+        helper.setBlock(depositRel, ModBlocks.DEPOSIT_CHEST.get());
+        whenEntitiesTick(helper, rails, () -> {
+            MinecartChest empty = cart(helper, o.offset(1, 2, 1), new ItemStack(Items.WHEAT, 32));
+            MinecartChest rest = cart(helper, o.offset(1, 2, 3), new ItemStack(Items.WHEAT, 32), new ItemStack(Items.DIAMOND_SWORD));
+            helper.runAfterDelay(5, () -> {
+                Sales.Result result = Sales.sellFromChests(level, helper.absolutePos(marketRel), null, null);
+                helper.assertTrue(result.count() == 64, "both carts are sold: " + result);
+                helper.succeedWhen(() -> {
+                    BlockPos emptyAt = helper.relativePos(empty.blockPosition()).subtract(o);
+                    BlockPos restAt = helper.relativePos(rest.blockPosition()).subtract(o);
+                    helper.assertTrue(emptyAt.getX() >= 2, "the empty cart left the market rail, found it at " + emptyAt);
+                    helper.assertTrue(restAt.getX() == 1, "the cart with leftovers stays, found it at " + restAt);
+                    cleanupRails(helper, List.of(empty, rest), rails, marketRel, depositRel);
+                });
+            });
+        });
+    }
+
+    /**
+     * Strom von Hand: Ein Redstone-Block neben dem Marktgleis schickt die stehende Lore los — in Pfeilrichtung
+     * (hier Westen), obwohl die Schiene in beide Richtungen weitergeht und kein Prellbock steht.
+     */
+    private static void marketRailLever(GameTestHelper helper) {
+        BlockPos o = chunkCorner(helper);
+        List<BlockPos> rails = new ArrayList<>();
+        for (int x = 0; x <= 8; x++) {
+            BlockPos rel = o.offset(x, 2, 1);
+            rail(helper, rel, x == 4, true);
+            rails.add(rel);
+        }
+        BlockPos powerRel = o.offset(4, 2, 0);
+        whenEntitiesTick(helper, rails, () -> {
+            MinecartChest cart = cart(helper, o.offset(4, 2, 1), new ItemStack(Items.WHEAT, 64));
+            helper.runAfterDelay(5, () -> {
+                helper.assertTrue(helper.relativePos(cart.blockPosition()).subtract(o).getX() == 4, "the cart waits on the unpowered rail");
+                helper.setBlock(powerRel, Blocks.REDSTONE_BLOCK);
+                helper.succeedWhen(() -> {
+                    BlockPos at = helper.relativePos(cart.blockPosition()).subtract(o);
+                    helper.assertTrue(at.getX() < 4, "the cart leaves westwards along the arrow, found it at " + at);
+                    cleanupRails(helper, List.of(cart), rails, powerRel);
+                });
+            });
+        });
+    }
+
+    /** Der Pfeil folgt Drehen und Spiegeln (Strukturen) und passt immer zur Achse des Gleises. */
+    private static void marketRailArrow(GameTestHelper helper) {
+        BlockState east = ModBlocks.MARKET_RAIL.get().defaultBlockState().setValue(MarketRailBlock.SHAPE, RailShape.EAST_WEST);
+        helper.assertTrue(MarketRailBlock.arrow(east) == Direction.EAST, "default arrow on an east-west rail points east");
+        helper.assertTrue(MarketRailBlock.arrow(east.setValue(MarketRailBlock.REVERSED, true)) == Direction.WEST, "reversed points west");
+        helper.assertTrue(MarketRailBlock.arrow(east.rotate(Rotation.CLOCKWISE_90)) == Direction.SOUTH, "east turned clockwise is south");
+        helper.assertTrue(MarketRailBlock.arrow(east.rotate(Rotation.CLOCKWISE_180)) == Direction.WEST, "east turned around is west");
+        helper.assertTrue(MarketRailBlock.arrow(east.mirror(Mirror.FRONT_BACK)) == Direction.WEST, "east mirrored front-back is west");
+        BlockState north = ModBlocks.MARKET_RAIL.get().defaultBlockState().setValue(MarketRailBlock.SHAPE, RailShape.ASCENDING_NORTH);
+        helper.assertTrue(MarketRailBlock.arrow(north) == Direction.NORTH, "default arrow on a north slope points uphill");
+        helper.assertTrue(MarketRailBlock.arrow(north.rotate(Rotation.COUNTERCLOCKWISE_90)) == Direction.WEST, "north turned left is west");
+        helper.succeed();
+    }
+
+    // --- Marktweiche ---------------------------------------------------------------------------------------------
+    // Aufbau (relativ zur Chunk-Ecke, y = 2): Hauptgleis x = 0..8 bei z = 2, Weiche bei x = 4 mit Pfeil nach Osten,
+    // Marktwaage nördlich davon, Abzweig nach Süden (z = 3..5). Die Einfahrt ist also im Westen.
+
+    /** Das Gleisbild einer Marktweiche mit Waage nördlich und Abzweig nach Süden. */
+    private record SwitchLayout(BlockPos o, BlockPos scaleRel, List<BlockPos> rails) {
+        static SwitchLayout build(GameTestHelper helper, ItemStack filter) {
+            BlockPos o = chunkCorner(helper);
+            List<BlockPos> rails = new ArrayList<>();
+            for (int x = 0; x <= 8; x++) {
+                if (x != 4) {
+                    BlockPos rel = o.offset(x, 2, 2);
+                    rail(helper, rel, false);
+                    rails.add(rel);
+                }
+            }
+            for (int z = 5; z >= 3; z--) {
+                BlockPos rel = o.offset(4, 2, z);
+                helper.setBlock(rel.below(), Blocks.STONE);
+                helper.setBlock(rel, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.NORTH_SOUTH));
+                rails.add(rel);
+            }
+            BlockPos switchRel = o.offset(4, 2, 2);
+            helper.setBlock(switchRel.below(), Blocks.STONE);
+            helper.setBlock(switchRel, ModBlocks.MARKET_SWITCH.get().defaultBlockState()
+                    .setValue(MarketSwitchBlock.FACING, Direction.EAST).setValue(MarketSwitchBlock.SHAPE, RailShape.EAST_WEST));
+            rails.add(switchRel);
+            BlockPos scaleRel = o.offset(4, 2, 1);
+            helper.setBlock(scaleRel, ModBlocks.MARKET_SCALE.get());
+            helper.getBlockEntity(scaleRel, MarketScaleBlockEntity.class).setFilter(filter);
+            return new SwitchLayout(o, scaleRel, rails);
+        }
+
+        BlockPos at(GameTestHelper helper, MinecartChest cart) {
+            return helper.relativePos(cart.blockPosition()).subtract(o);
+        }
+    }
+
+    /**
+     * Setzt eine Lore bei {@code start} (relativ zum Aufbau) mit Schwung {@code push} ein und meldet Erfolg, sobald
+     * {@code arrived} gilt — nachdem sie auf der Weiche einmal stillstand.
+     */
+    private static void runSwitch(GameTestHelper helper, SwitchLayout layout, BlockPos start, Vec3 push,
+            Predicate<BlockPos> arrived, String expectation, ItemStack... content) {
+        BlockPos switchAt = new BlockPos(4, 2, 2);
+        whenEntitiesTick(helper, layout.rails(), () -> {
+            MinecartChest cart = cart(helper, layout.o().offset(start), content);
+            helper.runAfterDelay(2, () -> cart.push(push));
+            boolean[] paused = {false};
+            helper.onEachTick(() -> {
+                if (layout.at(helper, cart).equals(switchAt) && cart.getDeltaMovement().horizontalDistance() < 1.0E-4) {
+                    paused[0] = true;
+                }
+            });
+            helper.succeedWhen(() -> {
+                BlockPos at = layout.at(helper, cart);
+                helper.assertTrue(paused[0], "the cart stops at the switch first, now at " + at);
+                helper.assertTrue(arrived.test(at), expectation + ", found it at " + at);
+                cleanupRails(helper, List.of(cart), layout.rails(), layout.scaleRel());
+            });
+        });
+    }
+
+    /** Eisen in der Lore (gemischt mit Erde), Waage auf Eisen: Die Lore biegt nach Süden ab. */
+    private static void marketSwitchMatch(GameTestHelper helper) {
+        SwitchLayout layout = SwitchLayout.build(helper, new ItemStack(Items.IRON_INGOT));
+        runSwitch(helper, layout, new BlockPos(1, 2, 2), new Vec3(0.3, 0, 0), at -> at.getX() == 4 && at.getZ() >= 4,
+                "the cart with iron turns into the branch", new ItemStack(Items.DIRT, 64), new ItemStack(Items.IRON_INGOT, 3));
+    }
+
+    /** Ohne Eisen fährt die Lore geradeaus in Pfeilrichtung weiter. */
+    private static void marketSwitchNoMatch(GameTestHelper helper) {
+        SwitchLayout layout = SwitchLayout.build(helper, new ItemStack(Items.IRON_INGOT));
+        runSwitch(helper, layout, new BlockPos(1, 2, 2), new Vec3(0.3, 0, 0), at -> at.getX() >= 6 && at.getZ() == 2,
+                "the cart without iron goes straight on", new ItemStack(Items.DIRT, 64));
+    }
+
+    /** Eine leere Lore erfüllt keinen Filter und fährt geradeaus. */
+    private static void marketSwitchEmpty(GameTestHelper helper) {
+        SwitchLayout layout = SwitchLayout.build(helper, new ItemStack(Items.IRON_INGOT));
+        runSwitch(helper, layout, new BlockPos(1, 2, 2), new Vec3(0.3, 0, 0), at -> at.getX() >= 6 && at.getZ() == 2,
+                "the empty cart goes straight on");
+    }
+
+    /** Aus dem Abzweig kommend fährt jede Lore auf das Hauptgleis zur Einfahrt (Westen). */
+    private static void marketSwitchMerge(GameTestHelper helper) {
+        SwitchLayout layout = SwitchLayout.build(helper, new ItemStack(Items.IRON_INGOT));
+        runSwitch(helper, layout, new BlockPos(4, 2, 5), new Vec3(0, 0, -0.3), at -> at.getX() <= 2 && at.getZ() == 2,
+                "the cart from the branch merges towards the entry", new ItemStack(Items.DIRT, 64));
+    }
+
+    /** Von vorn (gegen den Pfeil) fährt die Lore geradeaus zur Einfahrt, auch mit Eisen. */
+    private static void marketSwitchReverse(GameTestHelper helper) {
+        SwitchLayout layout = SwitchLayout.build(helper, new ItemStack(Items.IRON_INGOT));
+        runSwitch(helper, layout, new BlockPos(7, 2, 2), new Vec3(-0.3, 0, 0), at -> at.getX() <= 2 && at.getZ() == 2,
+                "the cart against the arrow goes straight to the entry", new ItemStack(Items.IRON_INGOT, 3));
+    }
+
+    /** Der Abzweig folgt der Marktwaage (gegenüber); Drehen und Spiegeln nehmen Pfeil und Seite mit. */
+    private static void marketSwitchState(GameTestHelper helper) {
+        BlockPos switchRel = new BlockPos(1, 2, 1);
+        BlockPos scaleRel = new BlockPos(1, 2, 0);
+        helper.setBlock(switchRel.below(), Blocks.STONE);
+        helper.setBlock(switchRel, ModBlocks.MARKET_SWITCH.get().defaultBlockState()
+                .setValue(MarketSwitchBlock.FACING, Direction.EAST).setValue(MarketSwitchBlock.SHAPE, RailShape.EAST_WEST));
+        helper.assertTrue(helper.getBlockState(switchRel).getValue(MarketSwitchBlock.BRANCH) == MarketSwitchBlock.Branch.NONE, "no scale, no branch");
+        helper.setBlock(scaleRel, ModBlocks.MARKET_SCALE.get());
+        BlockState state = helper.getBlockState(switchRel);
+        helper.assertTrue(state.getValue(MarketSwitchBlock.BRANCH) == MarketSwitchBlock.Branch.RIGHT
+                && MarketSwitchBlock.branchSide(state) == Direction.SOUTH, "scale to the north: branch to the south (right of east)");
+        helper.assertTrue(state.getValue(MarketSwitchBlock.SHAPE) == RailShape.EAST_WEST && !state.getValue(MarketSwitchBlock.POWERED),
+                "straight east-west and unpowered");
+        BlockState turned = state.rotate(Rotation.CLOCKWISE_90);
+        helper.assertTrue(turned.getValue(MarketSwitchBlock.FACING) == Direction.SOUTH && MarketSwitchBlock.branchSide(turned) == Direction.WEST
+                && turned.getValue(MarketSwitchBlock.SHAPE) == RailShape.NORTH_SOUTH, "turned clockwise: arrow south, branch west");
+        BlockState mirrored = state.mirror(Mirror.FRONT_BACK);
+        helper.assertTrue(mirrored.getValue(MarketSwitchBlock.FACING) == Direction.WEST && MarketSwitchBlock.branchSide(mirrored) == Direction.SOUTH,
+                "mirrored front-back: arrow west, branch still south");
+        helper.setBlock(scaleRel, Blocks.AIR);
+        helper.assertTrue(helper.getBlockState(switchRel).getValue(MarketSwitchBlock.BRANCH) == MarketSwitchBlock.Branch.NONE, "scale gone, branch gone");
+        cleanup(helper, switchRel, switchRel.below());
+        helper.succeed();
+    }
+
+    /** Rohre anderer Mods beliefern Trade-Chest und Einzahlkiste über Capabilities.Item.BLOCK; die Einzahlkiste nur mit Talern. */
+    private static void storageItemCapability(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos tradeRel = new BlockPos(0, 2, 0);
+        BlockPos depositRel = new BlockPos(2, 2, 0);
+        helper.setBlock(tradeRel, ModBlocks.TRADE_CHEST.get());
+        helper.setBlock(depositRel, ModBlocks.DEPOSIT_CHEST.get());
+        TradeChestBlockEntity trade = helper.getBlockEntity(tradeRel, TradeChestBlockEntity.class);
+        DepositChestBlockEntity deposit = helper.getBlockEntity(depositRel, DepositChestBlockEntity.class);
+        var tradeHandler = level.getCapability(Capabilities.Item.BLOCK, helper.absolutePos(tradeRel), Direction.UP);
+        var depositHandler = level.getCapability(Capabilities.Item.BLOCK, helper.absolutePos(depositRel), Direction.UP);
+        helper.assertTrue(tradeHandler != null && depositHandler != null, "both chests offer an item handler");
+
+        int wheat = ResourceHandlerUtil.insertStacking(tradeHandler, ItemResource.of(Items.WHEAT), 10, null);
+        helper.assertTrue(wheat == 10 && trade.getItem(0).is(Items.WHEAT) && trade.getItem(0).getCount() == 10, "the trade chest takes wheat: " + wheat);
+        helper.assertTrue(ResourceHandlerUtil.insertStacking(depositHandler, ItemResource.of(Items.WHEAT), 10, null) == 0,
+                "the deposit chest refuses wheat");
+        int coins = ResourceHandlerUtil.insertStacking(depositHandler, ItemResource.of(ModItems.TALER.get(Taler.COPPER_TALER).get()), 5, null);
+        helper.assertTrue(coins == 5 && deposit.balance() == 5 * Taler.COPPER_TALER.value, "the deposit chest takes Taler: " + coins);
+        cleanup(helper, tradeRel, depositRel);
         helper.succeed();
     }
 
@@ -1759,6 +2240,74 @@ public final class DtpGameTests {
      * Der Aushang rotiert periodisch und wird nach einer Annahme nicht nachgefüllt.
      * Abgebrochene Contracts kehren ohne Fortschritt zurück und werden mit der nächsten Rotation ersetzt.
      */
+    /**
+     * Beutel mit Losen am Bulletin-Board, je Stufe getrennt: Mit allen vier Stufen freigeschaltet bringt jede Ware so
+     * viele Lose mit, wie ihre Gewichte in der Stufe ergeben, und eine Runde zeigt jede Ware genau so oft — das Buch mit
+     * Gewicht 8 also achtmal, jede Rüstung einmal. Kein Aushang teilt eine Ware mit dem direkt vorigen, auch nicht über
+     * Stufen und Rundengrenzen hinweg. Weil diese Sperre Vorrang hat, darf eine Stufe ausnahmsweise frei ziehen, wenn
+     * nur gesperrte Waren noch Lose haben; daher die kleine Toleranz.
+     */
+    private static void contractNoRepeat(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ContractBoard board = ContractBoard.get(server);
+        WorldProgress progress = WorldProgress.get(server);
+        int oldTier = progress.level(ServerUpgrade.CONTRACT_TIER);
+        try {
+            int maxTier = 4;
+            progress.setLevel(ServerUpgrade.CONTRACT_TIER, maxTier - DtpConfig.BASE_MAX_TIER.get());
+            helper.assertTrue(ContractBoard.serverMaxTier(server) == maxTier, "all four tiers are unlocked");
+            var registries = server.registryAccess();
+            Map<Integer, Map<String, Integer>> tickets = new HashMap<>();
+            for (int tier = 1; tier <= maxTier; tier++) {
+                int t = tier;
+                Map<String, Integer> lots = new HashMap<>();
+                ContractTemplates.all().stream().filter(tp -> tp.hasTier(t) && tp.unlock().test(server))
+                        .forEach(tp -> lots.merge(tp.requirement(registries), tp.weight(), Integer::sum));
+                tickets.put(tier, lots);
+            }
+            int slack = 3;
+            board.resetBag();
+            Map<Integer, List<String>> sequences = new HashMap<>();
+            Set<String> previous = Set.of();
+            for (int i = 0; i < 400 && tickets.entrySet().stream().anyMatch(e -> sequences.getOrDefault(e.getKey(), List.of()).size()
+                    < e.getValue().values().stream().mapToInt(Integer::intValue).sum() + slack); i++) {
+                board.reroll(server);
+                Set<String> now = Set.copyOf(board.lastBoard());
+                Set<String> shared = new HashSet<>(now);
+                shared.retainAll(previous);
+                helper.assertTrue(shared.isEmpty(), "board " + i + " repeats the previous board: " + shared);
+                previous = now;
+                for (String pick : board.lastPicks()) {
+                    int bar = pick.indexOf('|');
+                    sequences.computeIfAbsent(Integer.parseInt(pick.substring(0, bar)), k -> new ArrayList<>()).add(pick.substring(bar + 1));
+                }
+            }
+            for (int tier = 1; tier <= maxTier; tier++) {
+                Map<String, Integer> lots = tickets.get(tier);
+                int total = lots.values().stream().mapToInt(Integer::intValue).sum();
+                List<String> sequence = sequences.getOrDefault(tier, List.of());
+                helper.assertTrue(sequence.size() >= total, "tier " + tier + " was drawn often enough: " + sequence.size());
+                Map<String, Integer> seen = new HashMap<>();
+                sequence.subList(0, total).forEach(k -> seen.merge(k, 1, Integer::sum));
+                int deviation = lots.entrySet().stream().mapToInt(e -> Math.abs(seen.getOrDefault(e.getKey(), 0) - e.getValue())).sum()
+                        + seen.keySet().stream().filter(k -> !lots.containsKey(k)).mapToInt(seen::get).sum();
+                helper.assertTrue(deviation <= 2 * slack, "tier " + tier + ": one round of " + total
+                        + " draws shows each ware as often as it has lots, deviation " + deviation + ", expected " + lots + ", got " + seen);
+            }
+            // Stufe 4: Das Buch „beliebig“ (Gewicht 8) kommt pro Runde mehrfach, nicht nur einmal.
+            String anyBook = tickets.get(4).entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse("");
+            int bookLots = tickets.get(4).getOrDefault(anyBook, 0);
+            long books = sequences.get(4).subList(0, tickets.get(4).values().stream().mapToInt(Integer::intValue).sum()).stream()
+                    .filter(anyBook::equals).count();
+            helper.assertTrue(bookLots > 1 && books >= bookLots - slack, "the heaviest tier-4 ware " + anyBook + " (" + bookLots
+                    + " lots) comes several times per round, got " + books);
+        } finally {
+            progress.setLevel(ServerUpgrade.CONTRACT_TIER, oldTier);
+            board.resetBag();
+        }
+        helper.succeed();
+    }
+
     private static void boardRotation(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         MarketData clock = MarketData.get(server);
@@ -2120,14 +2669,17 @@ public final class DtpGameTests {
         BlockPos oldBeacon = progress.beaconPos();
         boolean oldStarted = progress.started();
         int oldBorder = progress.level(ServerUpgrade.BORDER);
+        int oldRemoval = progress.level(ServerUpgrade.BORDER_REMOVAL);
         Runnable restore = () -> {
             progress.setBeacon(oldBeacon, oldStarted);
             progress.setLevel(ServerUpgrade.BORDER, oldBorder);
+            progress.setLevel(ServerUpgrade.BORDER_REMOVAL, oldRemoval);
             data.clearPressure(wheat);
             cleanup(helper, scaleRel, comparatorRel);
         };
         progress.setBeacon(helper.absolutePos(BlockPos.ZERO), true);
         progress.setLevel(ServerUpgrade.BORDER, 0);
+        progress.setLevel(ServerUpgrade.BORDER_REMOVAL, 0);
         try {
             data.clearPressure(wheat);
             scale.refresh(level);
@@ -2511,24 +3063,27 @@ public final class DtpGameTests {
         helper.assertTrue(hasRushEffect(player, MobEffects.SPEED, "speed", 2) && hasRushEffect(player, MobEffects.STRENGTH, "strength", 2),
                 "rush 2 gives the configured speed and strength: " + player.getActiveEffects());
 
-        // Aufsammelradius: Ein Item knapp außerhalb der Vanilla-Reichweite (1 Block um die Hitbox) holt nur der Rausch.
+        // Magnet: Ein Item knapp außerhalb der Vanilla-Reichweite (1 Block um die Hitbox) zieht nur der Rausch heran.
         Player collector = helper.makeMockPlayer(GameType.SURVIVAL);
         BlockPos stand = helper.absolutePos(new BlockPos(5, 2, 5));
         collector.snapTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0f, 0f);
         ItemEntity apple = new ItemEntity(level, collector.getX() + 1.8, collector.getY(), collector.getZ(), new ItemStack(Items.APPLE));
         apple.setNoPickUpDelay();
         apple.setNoGravity(true);
+        apple.setDeltaMovement(Vec3.ZERO);
         level.addFreshEntity(apple);
         try {
-            PickupBoost.pickup(collector);
-            helper.assertTrue(apple.isAlive() && collector.getInventory().countItem(Items.APPLE) == 0, "without rush the item stays out of reach");
+            helper.assertTrue(ItemMagnet.pull(collector) == 0 && apple.getDeltaMovement().lengthSqr() == 0,
+                    "without rush the item stays where it is");
             PlayerUpgrades.of(collector).setLevel(PlayerUpgrade.MODULE_SLOTS, 1);
             PlayerUpgrades.of(collector).setLevel(PlayerUpgrade.RUSH, 1);
             PlayerUpgrades.of(collector).toggleModule(PlayerUpgrade.RUSH);
             PlayerUpgradeEffects.rush(collector);
-            helper.assertTrue(PickupBoost.range(collector) == param(PlayerUpgrade.RUSH, "pickup_range", 1), "rush widens the pickup range");
-            PickupBoost.pickup(collector);
-            helper.assertTrue(collector.getInventory().countItem(Items.APPLE) == 1, "with rush the item is picked up");
+            helper.assertTrue(ItemMagnet.range(collector) == param(PlayerUpgrade.RUSH, "pickup_range", 1), "rush widens the magnet range");
+            helper.assertTrue(ItemMagnet.pull(collector) == 1, "with rush the item is pulled");
+            helper.assertTrue(apple.getDeltaMovement().x < 0 && Math.abs(apple.getDeltaMovement().length() - ItemMagnet.PULL_SPEED) < 1.0e-6,
+                    "the item flies towards the player: " + apple.getDeltaMovement());
+            helper.assertTrue(collector.getInventory().countItem(Items.APPLE) == 0, "the magnet only pulls, picking up stays vanilla");
         } finally {
             apple.discard();
         }
@@ -2722,6 +3277,16 @@ public final class DtpGameTests {
     }
 
     /** Frischer Spieler mit einem Skill auf {@code level} — jeder hat seine eigene, gemeinsame Skill-Abklingzeit. */
+    /**
+     * Vanilla-Aufsammeln für Attrappen, die nicht ticken: berührt alle Items in Aufsammelreichweite. Läuft über
+     * {@link ItemEntity#playerTouch}, also mit Aufsammelverzögerung und Pickup-Event wie im Spiel.
+     */
+    private static void pickUp(Player player) {
+        for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(1.0, 0.5, 1.0))) {
+            item.playerTouch(player);
+        }
+    }
+
     private static Player withSkill(GameTestHelper helper, PlayerUpgrade skill, int level) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         equip(player, skill);
@@ -2840,6 +3405,11 @@ public final class DtpGameTests {
         double radius = param(PlayerUpgrade.FISHING_NET, "radius", 1);
         int far = (int) Math.ceil(radius) + 2;
         Player player = withSkill(helper, PlayerUpgrade.FISHING_NET, 1);
+        // Looting III in der Hand: Das Netz würfelt ohne Waffe, ein Tintenfisch gibt also höchstens die Grundmenge.
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), 3);
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        PlayerUpgrades.of(player).setLevel(PlayerUpgrade.LOOTING_BONUS, 1);
         BlockPos stand = new BlockPos(1, 2, 1);
         Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(stand));
         player.setPos(at.x, at.y, at.z);
@@ -2873,13 +3443,13 @@ public final class DtpGameTests {
                 helper.spawnWithNoFreeWill(EntityTypes.COD, new BlockPos(2, 2, 1)),
                 helper.spawnWithNoFreeWill(EntityTypes.SALMON, new BlockPos(2, 2, 0)),
                 helper.spawnWithNoFreeWill(EntityTypes.TROPICAL_FISH, new BlockPos(0, 2, 1)),
-                helper.spawnWithNoFreeWill(EntityTypes.PUFFERFISH, new BlockPos(1, 2, 0))));
+                helper.spawnWithNoFreeWill(EntityTypes.PUFFERFISH, new BlockPos(1, 2, 0)),
+                helper.spawnWithNoFreeWill(EntityTypes.SQUID, new BlockPos(0, 2, 2))));
         Cod bucketCod = helper.spawnWithNoFreeWill(EntityTypes.COD, new BlockPos(2, 2, 2));
         bucketCod.setFromBucket(true);
         List<LivingEntity> spared = new ArrayList<>(List.of(bucketCod,
                 helper.spawnWithNoFreeWill(EntityTypes.COD, new BlockPos(far, 2, 1)),
-                helper.spawnWithNoFreeWill(EntityTypes.COD, new BlockPos(1, 2, 1 + (int) Math.floor(radius))),
-                helper.spawnWithNoFreeWill(EntityTypes.SQUID, new BlockPos(0, 2, 2))));
+                helper.spawnWithNoFreeWill(EntityTypes.COD, new BlockPos(1, 2, 1 + (int) Math.floor(radius)))));
         spawned.addAll(caught);
         spawned.addAll(spared);
 
@@ -2894,14 +3464,18 @@ public final class DtpGameTests {
                 for (LivingEntity other : spared) {
                     helper.assertTrue(other.isAlive(), other.getType() + " at " + other.blockPosition() + " is spared");
                 }
-                for (Item item : List.of(Items.COD, Items.SALMON, Items.TROPICAL_FISH, Items.PUFFERFISH)) {
+                helper.assertTrue(player.getInventory().countItem(Items.COD) == 0, "the catch is not inserted directly");
+                pickUp(player);
+                for (Item item : List.of(Items.COD, Items.SALMON, Items.TROPICAL_FISH, Items.PUFFERFISH, Items.INK_SAC)) {
                     int count = 0;
                     for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                         ItemStack stack = player.getInventory().getItem(i);
                         count += stack.is(item) ? stack.getCount() : 0;
                     }
-                    helper.assertTrue(count >= 1, "the catch goes into the inventory: " + item);
+                    helper.assertTrue(count >= 1, "the catch is picked up at the player's feet: " + item);
                 }
+                int ink = player.getInventory().countItem(Items.INK_SAC);
+                helper.assertTrue(ink <= 3, "no looting for the net: at most the squid's base of three ink sacs, got " + ink);
                 helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(radius + 2)).isEmpty(),
                         "nothing is left in the water");
                 long cooldown = Math.round(param(PlayerUpgrade.FISHING_NET, "cooldown", 1) * 20);
@@ -2914,6 +3488,77 @@ public final class DtpGameTests {
         });
     }
 
+    /**
+     * Melkstand: melkt nur die erwachsene Kuh direkt vor der Front, danach hat sie Abklingzeit; Kälber und Kühe daneben
+     * bleiben unberührt. Hopper füllen nur leere Eimer ein und ziehen unten die Milch ab.
+     */
+    private static void milkingStand(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos standRel = new BlockPos(1, 2, 1);
+        BlockState state = ModBlocks.MILKING_STAND.get().defaultBlockState().setValue(MilkingStandBlock.FACING, Direction.SOUTH);
+        helper.setBlock(standRel, state);
+        MilkingStandBlockEntity stand = helper.getBlockEntity(standRel, MilkingStandBlockEntity.class);
+        stand.setItem(MilkingStandBlockEntity.BUCKETS, new ItemStack(Items.BUCKET, 3));
+        List<Entity> spawned = new ArrayList<>();
+        try {
+            Cow beside = helper.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(2, 2, 1));
+            Cow calf = helper.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(1, 2, 2));
+            calf.setAge(-24000);
+            spawned.add(beside);
+            spawned.add(calf);
+            helper.assertFalse(stand.tryMilk(level, state), "neither a calf in front nor a cow beside is milked");
+
+            calf.discard();
+            Cow cow = helper.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(1, 2, 2));
+            spawned.add(cow);
+            helper.assertTrue(stand.tryMilk(level, state), "the adult cow in front is milked");
+            helper.assertTrue(stand.getItem(MilkingStandBlockEntity.BUCKETS).getCount() == 2
+                    && stand.getItem(MilkingStandBlockEntity.MILK).is(Items.MILK_BUCKET), "one bucket became milk in the milk slot");
+            helper.assertFalse(stand.tryMilk(level, state), "the same cow rests first");
+            long cooldown = DtpConfig.MILKING_COOLDOWN.get() * 20L;
+            cow.setData(ModAttachments.MILKED_AT, level.getGameTime() - cooldown);
+            helper.assertFalse(stand.tryMilk(level, state), "a full milk slot waits for the hopper");
+            stand.setItem(MilkingStandBlockEntity.MILK, ItemStack.EMPTY);
+            helper.assertTrue(stand.tryMilk(level, state), "after the cooldown, with the milk slot empty, she gives milk again");
+
+            helper.assertTrue(stand.canPlaceItemThroughFace(MilkingStandBlockEntity.BUCKETS, new ItemStack(Items.BUCKET), Direction.UP),
+                    "hoppers feed empty buckets");
+            helper.assertFalse(stand.canPlaceItemThroughFace(MilkingStandBlockEntity.BUCKETS, new ItemStack(Items.WATER_BUCKET), Direction.UP),
+                    "but nothing else");
+            helper.assertTrue(stand.canTakeItemThroughFace(MilkingStandBlockEntity.MILK, new ItemStack(Items.MILK_BUCKET), Direction.DOWN),
+                    "milk leaves at the bottom");
+            helper.assertFalse(stand.canPlaceItemThroughFace(MilkingStandBlockEntity.MILK, new ItemStack(Items.BUCKET), Direction.UP),
+                    "nothing is fed into the milk slot");
+            helper.assertFalse(stand.canTakeItemThroughFace(MilkingStandBlockEntity.BUCKETS, new ItemStack(Items.BUCKET), Direction.DOWN),
+                    "empty buckets stay in");
+            helper.assertTrue(level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK, helper.absolutePos(standRel), Direction.UP) != null,
+                    "pipes from other mods find the item capability");
+        } catch (RuntimeException e) {
+            spawned.forEach(Entity::discard);
+            helper.setBlock(standRel, Blocks.AIR);
+            throw e;
+        }
+        // Ein echter Hopper darunter zieht die Milch ab.
+        helper.setBlock(standRel.below(), Blocks.HOPPER);
+        helper.runAfterDelay(30, () -> {
+            try {
+                HopperBlockEntity hopper = helper.getBlockEntity(standRel.below(), HopperBlockEntity.class);
+                int milk = 0;
+                for (int i = 0; i < hopper.getContainerSize(); i++) {
+                    milk += hopper.getItem(i).is(Items.MILK_BUCKET) ? 1 : 0;
+                }
+                helper.assertTrue(milk == 1 && stand.getItem(MilkingStandBlockEntity.MILK).isEmpty(),
+                        "the hopper below pulls the milk and only the milk, got " + milk);
+                helper.assertTrue(stand.getItem(MilkingStandBlockEntity.BUCKETS).getCount() == 1, "the last empty bucket stays");
+            } finally {
+                spawned.forEach(Entity::discard);
+                helper.setBlock(standRel, Blocks.AIR);
+                helper.setBlock(standRel.below(), Blocks.AIR);
+            }
+            helper.succeed();
+        });
+    }
+
     /** Hof: mehr Wolle, schneller wachsende Jungtiere, Flächenernte mit Nachpflanzen, Mehr-Ertrag ohne Saatgut. */
     private static void farmUpgrades(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -2921,8 +3566,12 @@ public final class DtpGameTests {
         Player shearer = helper.makeMockPlayer(GameType.SURVIVAL);
         PlayerUpgrades.of(shearer).setLevel(PlayerUpgrade.WOOL_BONUS, 2);
         shearer.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+        // Die Wolle fällt dem Spieler vor die Füße — er muss also in der geladenen Teststruktur stehen.
+        BlockPos shearerFeet = helper.absolutePos(new BlockPos(1, 2, 2));
+        shearer.snapTo(shearerFeet.getX() + 0.5, shearerFeet.getY(), shearerFeet.getZ() + 0.5, 0f, 0f);
         Sheep sheep = helper.spawnWithNoFreeWill(EntityTypes.SHEEP, new BlockPos(1, 2, 1));
         shearer.interactOn(sheep, InteractionHand.MAIN_HAND, sheep.position());
+        pickUp(shearer);
         int wool = shearer.getInventory().getNonEquipmentItems().stream()
                 .filter(s -> s.is(ItemTags.WOOL)).mapToInt(ItemStack::getCount).sum();
         int extraWool = (int) value(PlayerUpgrade.WOOL_BONUS, 2);
@@ -2941,6 +3590,8 @@ public final class DtpGameTests {
         helper.assertTrue(calf.getAge() >= grownTo, "feeding grows the calf by the configured share and more, age " + calf.getAge());
 
         ServerPlayer farmer = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        BlockPos farmerFeet = helper.absolutePos(new BlockPos(3, 5, 4));
+        farmer.snapTo(farmerFeet.getX() + 0.5, farmerFeet.getY(), farmerFeet.getZ() + 0.5, 0f, 0f);
         ItemStack hoe = new ItemStack(Items.IRON_HOE);
         farmer.setItemInHand(InteractionHand.MAIN_HAND, hoe);
         BlockPos centerRel = new BlockPos(3, 2, 4);
@@ -2958,13 +3609,14 @@ public final class DtpGameTests {
             });
             helper.setBlock(new BlockPos(2, 2, 3), Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 3));
             int harvested = HoeHarvest.harvest(level, farmer, helper.absolutePos(centerRel), hoe, InteractionHand.MAIN_HAND, 1);
+            pickUp(farmer);
             helper.assertTrue(harvested == 8, "eight ripe plants in 3x3, one unripe, got " + harvested);
             helper.assertTrue(helper.getBlockState(centerRel).getValue(CropBlock.AGE) == 0, "replanted at age 0");
             helper.assertTrue(helper.getBlockState(new BlockPos(2, 2, 3)).getValue(CropBlock.AGE) == 3, "unripe plants stay");
             helper.assertTrue(helper.getBlockState(new BlockPos(1, 2, 2)).getValue(CropBlock.AGE) == CropBlock.MAX_AGE, "outside the area stays ripe");
             helper.assertTrue(hoe.getDamageValue() == 8, "one durability per plant, got " + hoe.getDamageValue());
             int wheat = farmer.getInventory().countItem(Items.WHEAT);
-            helper.assertTrue(wheat >= 8, "the yield goes straight to the inventory, got " + wheat);
+            helper.assertTrue(wheat >= 8, "the yield is picked up at the player's feet, got " + wheat);
             AABB fieldBox = new AABB(Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(1, 1, 2))),
                     Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(6, 4, 7))));
             helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, fieldBox).isEmpty(), "nothing is left lying on the field");
@@ -2975,7 +3627,29 @@ public final class DtpGameTests {
             });
         }
 
-        // Zuckerrohr und Kaktus: Säulen über dem untersten Block, je Säule 1 Haltbarkeit, alles ins Inventar.
+        // Süßbeeren: gepflückt wie in vanilla, der Busch bleibt auf Alter 1 stehen.
+        BlockPos bushRel = new BlockPos(5, 2, 1);
+        try {
+            helper.setBlock(bushRel.below(), Blocks.GRASS_BLOCK);
+            BlockState ripeBush = Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, SweetBerryBushBlock.MAX_AGE);
+            helper.setBlock(bushRel, ripeBush);
+            helper.assertTrue(HoeHarvest.isMature(ripeBush) && !HoeHarvest.isMature(ripeBush.setValue(SweetBerryBushBlock.AGE, 2)),
+                    "only a bush at the highest age counts as mature");
+            ItemStack berryHoe = new ItemStack(Items.IRON_HOE);
+            farmer.setItemInHand(InteractionHand.MAIN_HAND, berryHoe);
+            int before = farmer.getInventory().countItem(Items.SWEET_BERRIES);
+            int bushes = HoeHarvest.harvest(level, farmer, helper.absolutePos(bushRel), berryHoe, InteractionHand.MAIN_HAND, 0);
+            pickUp(farmer);
+            int berries = farmer.getInventory().countItem(Items.SWEET_BERRIES) - before;
+            BlockState picked = helper.getBlockState(bushRel);
+            helper.assertTrue(bushes == 1 && berries >= 2, "the ripe bush is picked, berries: " + berries);
+            helper.assertTrue(picked.is(Blocks.SWEET_BERRY_BUSH) && picked.getValue(SweetBerryBushBlock.AGE) == 1, "the bush stays at age 1: " + picked);
+        } finally {
+            helper.setBlock(bushRel, Blocks.AIR);
+            helper.setBlock(bushRel.below(), Blocks.AIR);
+        }
+
+        // Zuckerrohr und Kaktus: Säulen über dem untersten Block, je Säule 1 Haltbarkeit, alles zum Spieler.
         columnHarvest(helper, farmer, Blocks.SUGAR_CANE, Items.SUGAR_CANE);
         columnHarvest(helper, farmer, Blocks.CACTUS, Items.CACTUS);
 
@@ -3003,6 +3677,7 @@ public final class DtpGameTests {
             BlockPos feet = helper.absolutePos(new BlockPos(2, 2, 12));
             farmer.snapTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, 0f, 0f);
             int pods = HoeHarvest.harvest(level, farmer, helper.absolutePos(new BlockPos(2, 3, 8)), cocoaHoe, InteractionHand.MAIN_HAND, 1);
+            pickUp(farmer);
             helper.assertTrue(pods == 8, "3x3 wall of pods minus the one facing the other trunk, got " + pods);
             BlockState replanted = helper.getBlockState(new BlockPos(2, 3, 8));
             helper.assertTrue(replanted.is(Blocks.COCOA) && replanted.getValue(CocoaBlock.AGE) == 0
@@ -3016,9 +3691,9 @@ public final class DtpGameTests {
             helper.assertTrue(helper.getBlockState(new BlockPos(2, 5, 8)).getValue(CocoaBlock.AGE) == CocoaBlock.MAX_AGE,
                     "outside the height stays ripe");
             int beans = farmer.getInventory().countItem(Items.COCOA_BEANS);
-            helper.assertTrue(beans == 16, "eight pods of three beans minus eight replanted go straight to the inventory, got " + beans);
+            helper.assertTrue(beans == 16, "eight pods of three beans minus eight replanted are picked up, got " + beans);
             helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(feet).inflate(1)).isEmpty(),
-                    "nothing drops at the player's feet while the inventory has room");
+                    "nothing stays at the player's feet while the inventory has room");
             AABB wall = new AABB(Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(1, 2, 8))),
                     Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(5, 6, 9))));
             helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, wall).isEmpty(), "no drops on the replanted pods");
@@ -3075,6 +3750,7 @@ public final class DtpGameTests {
                 helper.setBlock(flowered.above(3), Blocks.CACTUS_FLOWER);
             }
             int columns = HoeHarvest.harvestColumns(level, farmer, helper.absolutePos(center.above(2)), hoe, InteractionHand.MAIN_HAND, 1);
+            pickUp(farmer);
             helper.assertTrue(columns == 7, plant + ": seven columns above their base, got " + columns);
             helper.assertTrue(bases.stream().allMatch(b -> helper.getBlockState(b).is(plant) && helper.getBlockState(b.above()).isAir()),
                     plant + ": every base stays, everything above is gone");
@@ -3148,7 +3824,7 @@ public final class DtpGameTests {
         return drops.stream().filter(s -> s.is(item)).mapToInt(ItemStack::getCount).sum();
     }
 
-    /** Verzauberungsboni: Unbreaking auf Hände und Rüstung, Protection nur Rüstung; Schwimm- und Abbautempo. */
+    /** Verzauberungsboni: Unbreaking auf Hände und Rüstung, Protection nur Brustpanzer und Hose; Schwimm- und Abbautempo. */
     private static void enchantBonuses(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
@@ -3186,6 +3862,24 @@ public final class DtpGameTests {
                         && armor.getEnchantments().getLevel(unbreaking) == (int) value(PlayerUpgrade.UNBREAKING_BONUS, 2),
                 "armor gets the configured protection and unbreaking");
         helper.assertTrue(armor.getEnchantments().getLevel(efficiency) == 0, "no efficiency on armor");
+
+        // Schutz zählt nur auf Brustpanzer und Hose (insgesamt +2), Helm und Stiefel gehen leer aus.
+        for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+            ItemStack piece = new ItemStack(switch (slot) {
+                case HEAD -> Items.IRON_HELMET;
+                case LEGS -> Items.IRON_LEGGINGS;
+                default -> Items.IRON_BOOTS;
+            });
+            player.setItemSlot(slot, piece);
+            GetEnchantmentLevelEvent pieceEvent = new GetEnchantmentLevelEvent(piece, new ItemEnchantments.Mutable(piece.getEnchantments()), null, enchantments);
+            PlayerUpgradeEffects.addBonuses(pieceEvent, piece, PlayerUpgradeEffects.holder(piece, List.of(player)));
+            int expectedProtection = slot == EquipmentSlot.LEGS ? (int) value(PlayerUpgrade.PROTECTION_BONUS, 1) : 0;
+            helper.assertTrue(pieceEvent.getEnchantments().getLevel(protection) == expectedProtection,
+                    slot + " gets protection " + expectedProtection + ", got " + pieceEvent.getEnchantments().getLevel(protection));
+            helper.assertTrue(pieceEvent.getEnchantments().getLevel(unbreaking) == (int) value(PlayerUpgrade.UNBREAKING_BONUS, 2),
+                    slot + " still gets the unbreaking bonus");
+            player.setItemSlot(slot, ItemStack.EMPTY);
+        }
 
         // Bis 4.3 gab es Haltbarkeit 3 und Schutz 2; gespeicherte alte Käufe wirken wie die neue Höchststufe.
         mine.setLevel(PlayerUpgrade.UNBREAKING_BONUS, 3);
@@ -3684,7 +4378,8 @@ public final class DtpGameTests {
     }
 
     /**
-     * Beacon-Baum: jedes Server-Upgrade hat einen Platz, mehrstufige zeigen ein Feld je Stufe (außer dem Grenzradius),
+     * Beacon-Baum: jedes Server-Upgrade hat einen Platz, mehrstufige zeigen ein Feld je Stufe (außer dem Grenzradius,
+     * dessen Aufheben ein eigenes Feld hinter der letzten Stufe ist),
      * Effekte hängen an Effektslot I, alle Felder liegen im Raster und keines teilt sich einen Platz.
      */
     private static void beaconLayout(GameTestHelper helper) {
@@ -3694,6 +4389,10 @@ public final class DtpGameTests {
             helper.assertTrue(def != null, "every server upgrade has a definition: " + u.id);
             if (u == ServerUpgrade.BORDER) {
                 helper.assertFalse(def.split(), "the border stays one node");
+            } else if (u == ServerUpgrade.BORDER_REMOVAL) {
+                UpgradeCosts.Definition border = UpgradeCosts.get(ServerUpgrade.BORDER);
+                helper.assertTrue(def.requires().stream().anyMatch(r -> r.upgrade().equals("border") && r.level() == border.maxLevel()),
+                        "lifting the border requires the last border level");
             } else if (def.maxLevel() > 1) {
                 helper.assertTrue(def.split(), u.id + " shows one node per level");
             }
@@ -4043,11 +4742,20 @@ public final class DtpGameTests {
     private static void scrapTradable(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         helper.assertTrue(TradeList.lookup(ModItems.SCRAP.get()).isPresent(), "scrap is on the trade list");
+        // Der Marktdruck ist serverweit: Ein Nachfrageschub aus einem anderen Test (Gruppe loot) hebt Schrott sonst
+        // über den Ruhepreis.
+        MarketData data = MarketData.get(level.getServer());
+        Identifier scrap = Market.marketKey(ModItems.SCRAP.get());
         withTerritory(helper, () -> {
-            Market.Quote quote = Market.quote(level, helper.absolutePos(BlockPos.ZERO), ModItems.SCRAP.get(), 1).orElseThrow();
-            double base = TradeList.lookup(ModItems.SCRAP.get()).orElseThrow().base();
-            helper.assertTrue(quote.unitPrice() > 0.0 && quote.unitPrice() <= base * Market.restFactor() + 1e-6,
-                    "scrap sells at most at its rest price, got " + quote.unitPrice());
+            try {
+                data.clearPressure(scrap);
+                Market.Quote quote = Market.quote(level, helper.absolutePos(BlockPos.ZERO), ModItems.SCRAP.get(), 1).orElseThrow();
+                double base = TradeList.lookup(ModItems.SCRAP.get()).orElseThrow().base();
+                helper.assertTrue(quote.unitPrice() > 0.0 && quote.unitPrice() <= base * Market.restFactor() + 1e-6,
+                        "scrap sells at most at its rest price, got " + quote.unitPrice());
+            } finally {
+                data.clearPressure(scrap);
+            }
         });
         helper.succeed();
     }
@@ -4354,12 +5062,12 @@ public final class DtpGameTests {
                     try {
                         helper.assertTrue(BeaconLogic.effectsAt(server, remotePos).contains(ServerUpgrade.EFFECT_NIGHT_VISION),
                                 "outside the territory the relay works even while the border stands");
-                        progress.setLevel(ServerUpgrade.BORDER, DtpConfig.RADIUS_CHUNKS.get().size());
+                        progress.setLevel(ServerUpgrade.BORDER_REMOVAL, 1);
                         helper.assertTrue(BeaconLogic.effectsAt(server, remotePos).contains(ServerUpgrade.EFFECT_NIGHT_VISION),
                                 "and after the border is gone as well");
                     } finally {
                         progress.removeRelay(remote);
-                        progress.setLevel(ServerUpgrade.BORDER, 0);
+                        progress.setLevel(ServerUpgrade.BORDER_REMOVAL, 0);
                     }
 
                     // Neben-Beacons wirken in jeder Dimension, dort ohne Grenze; der Hauptbeacon nur in der Oberwelt.
@@ -4474,7 +5182,17 @@ public final class DtpGameTests {
                 helper.assertTrue(progress.toggleEffect(ServerUpgrade.EFFECT_STABLEMASTER), "the stablemaster can be chosen");
                 helper.assertTrue(BeaconLogic.effectsAt(server, helper.absolutePos(BlockPos.ZERO)).contains(ServerUpgrade.EFFECT_STABLEMASTER),
                         "the stablemaster works at the beacon");
+                ServerPlayer near = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+                near.setPos(helper.absoluteVec(new Vec3(1.5, 2, 1.5)));
                 BeaconLogic.applyEffects(server); // darf mit einem eigenen Effekt nicht scheitern
+                // Testspieler stehen nicht in der Spielerliste; applyTo ist der Schritt je Spieler.
+                BeaconLogic.applyTo(server, near);
+                helper.assertTrue(BeaconEffectSync.sent(near).contains(ServerUpgrade.EFFECT_STABLEMASTER),
+                        "the client learns about the stablemaster at its position: " + BeaconEffectSync.sent(near));
+                near.setPos(near.getX() + 1_000_000, near.getY(), near.getZ());
+                BeaconLogic.applyTo(server, near);
+                helper.assertTrue(BeaconEffectSync.sent(near).isEmpty(), "far away the beacon row is empty");
+                near.discard();
                 boosted[0] = helper.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(1, 2, 5));
                 boosted[1] = helper.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(2, 2, 5));
                 boosted[0].spawnChildFromBreeding(level, boosted[1]);
@@ -4763,7 +5481,7 @@ public final class DtpGameTests {
         helper.assertTrue(migrated.relayEffects(GlobalPos.of(Level.OVERWORLD, new BlockPos(10, 64, 10)))
                 .contains(ServerUpgrade.EFFECT_AGRICULTURE), "v4: relay beacons keep the effect");
         Tag saved = WorldProgress.CODEC.encodeStart(NbtOps.INSTANCE, migrated).getOrThrow();
-        helper.assertTrue(((CompoundTag) saved).getIntOr(Versioned.KEY, 0) == 5, "saved with version 5");
+        helper.assertTrue(((CompoundTag) saved).getIntOr(Versioned.KEY, 0) == 7, "saved with version 7");
         helper.assertFalse(((CompoundTag) saved).getCompoundOrEmpty("upgrades").contains("effect_breeding"), "the old id is gone");
 
         // Version 4 → 5: Pferdezucht heißt Stallmeister und schluckt den Straßenbau, der Baumeister den Rückbau.
@@ -4812,6 +5530,51 @@ public final class DtpGameTests {
         WorldProgress fromParts = WorldProgress.CODEC.parse(NbtOps.INSTANCE, roadsOnly).getOrThrow();
         helper.assertTrue(fromParts.level(ServerUpgrade.EFFECT_STABLEMASTER) == 1, "v5: road building alone grants the stablemaster");
         helper.assertTrue(fromParts.level(ServerUpgrade.EFFECT_BUILDER) == 1, "v5: undo building alone grants the master builder");
+
+        // Version 5 → 6: Grenzradius Stufe 11 wird Stufe 10 plus das eigene Upgrade Grenze aufheben.
+        for (int oldLevel : List.of(11, 7)) {
+            CompoundTag v5Border = new CompoundTag();
+            v5Border.putInt(Versioned.KEY, 5);
+            CompoundTag borderUpgrades = new CompoundTag();
+            borderUpgrades.putInt("border", oldLevel);
+            v5Border.put("upgrades", borderUpgrades);
+            WorldProgress v6 = WorldProgress.CODEC.parse(NbtOps.INSTANCE, v5Border).getOrThrow();
+            boolean lifted = oldLevel > 10;
+            helper.assertTrue(v6.level(ServerUpgrade.BORDER) == Math.min(oldLevel, 10), "v6: border level " + oldLevel + " → " + v6.level(ServerUpgrade.BORDER));
+            helper.assertTrue(v6.level(ServerUpgrade.BORDER_REMOVAL) == (lifted ? 1 : 0), "v6: border " + oldLevel + " lifted = " + lifted);
+            helper.assertTrue(v6.borderRemoved() == lifted, "v6: borderRemoved for border " + oldLevel);
+        }
+
+        // Version 6 → 7: Die Expeditionsvorbereitung ist kein Beacon-Effekt mehr und entfällt ersatzlos.
+        CompoundTag v6Expedition = new CompoundTag();
+        v6Expedition.putInt(Versioned.KEY, 6);
+        CompoundTag v6Upgrades = new CompoundTag();
+        v6Upgrades.putInt("effect_expedition", 1);
+        v6Upgrades.putInt("effect_builder", 1);
+        v6Upgrades.putInt("effect_slots", 3);
+        v6Expedition.put("upgrades", v6Upgrades);
+        ListTag v6Active = new ListTag();
+        v6Active.add(StringTag.valueOf("effect_expedition"));
+        v6Active.add(StringTag.valueOf("effect_builder"));
+        v6Expedition.put("active_effects", v6Active);
+        CompoundTag v6Relay = new CompoundTag();
+        v6Relay.putIntArray("pos", new int[] {10, 64, 10});
+        ListTag v6RelayEffects = new ListTag();
+        v6RelayEffects.add(StringTag.valueOf("effect_expedition"));
+        v6RelayEffects.add(StringTag.valueOf("effect_builder"));
+        v6Relay.put("effects", v6RelayEffects);
+        ListTag v6Relays = new ListTag();
+        v6Relays.add(v6Relay);
+        v6Expedition.put("relays", v6Relays);
+        WorldProgress v7 = WorldProgress.CODEC.parse(NbtOps.INSTANCE, v6Expedition).getOrThrow();
+        helper.assertTrue(v7.level(ServerUpgrade.EFFECT_BUILDER) == 1, "v7: other effects stay bought");
+        helper.assertTrue(v7.activeEffects().equals(List.of(ServerUpgrade.EFFECT_BUILDER)),
+                "v7: expedition prep leaves the active effects: " + v7.activeEffects());
+        helper.assertTrue(v7.relayEffects(GlobalPos.of(Level.OVERWORLD, new BlockPos(10, 64, 10))).equals(List.of(ServerUpgrade.EFFECT_BUILDER)),
+                "v7: relay beacons drop expedition prep and keep the rest");
+        // Die Rohdaten prüfen: Unbekannte IDs blendet WorldProgress beim Lesen ohnehin aus, die Migration muss sie entfernen.
+        String v7Saved = WorldProgress.CODEC.encodeStart(NbtOps.INSTANCE, v7).getOrThrow().toString();
+        helper.assertFalse(v7Saved.contains("effect_expedition"), "v7: the old id effect_expedition is gone everywhere: " + v7Saved);
         helper.killAllEntities();
         helper.succeed();
     }
@@ -4854,16 +5617,27 @@ public final class DtpGameTests {
             level.explode(creeper, at.x, at.y, at.z, 3.0F, Level.ExplosionInteraction.MOB);
             helper.assertBlockPresent(Blocks.STONE, stone);
 
-            // Mending-Aura: ganzes Inventar, Stufe II mehr je Takt.
-            ItemStack pick = new ItemStack(Items.DIAMOND_PICKAXE);
-            pick.setDamageValue(100);
+            // Mending-Aura: ganzes Inventar, nur unter der Schwelle und höchstens bis dorthin; Stufe II mehr je Takt und früher.
             Player holder = helper.makeMockPlayer(GameType.SURVIVAL);
-            holder.getInventory().setItem(20, pick);
-            BeaconLogic.mend(holder, BeaconLogic.mendingAuraRepair(1));
-            int repaired = 100 - holder.getInventory().getItem(20).getDamageValue();
-            helper.assertTrue(repaired == DtpConfig.MENDING_AURA_REPAIR.get(),
-                    "the aura repairs items anywhere in the inventory, got " + repaired);
+            int max = Items.DIAMOND_PICKAXE.getDefaultInstance().getMaxDamage();
+            int limit1 = max * BeaconLogic.mendingAuraThreshold(1) / 100;
+            int limit2 = max * BeaconLogic.mendingAuraThreshold(2) / 100;
             helper.assertTrue(BeaconLogic.mendingAuraRepair(2) > BeaconLogic.mendingAuraRepair(1), "level II repairs more");
+            helper.assertTrue(limit2 > limit1 + 1, "level II starts earlier: " + limit1 + " / " + limit2);
+            IntBinaryOperator mendedTo = (remaining, auraLevel) -> {
+                ItemStack pick = new ItemStack(Items.DIAMOND_PICKAXE);
+                pick.setDamageValue(max - remaining);
+                holder.getInventory().setItem(20, pick);
+                BeaconLogic.mend(holder, auraLevel);
+                return max - holder.getInventory().getItem(20).getDamageValue();
+            };
+            helper.assertTrue(mendedTo.applyAsInt(max - 100, 1) == max - 100, "a barely used item stays as it is");
+            helper.assertTrue(mendedTo.applyAsInt(1, 1) == 1 + BeaconLogic.mendingAuraRepair(1),
+                    "a worn item anywhere in the inventory is repaired");
+            helper.assertTrue(mendedTo.applyAsInt(limit1 - 1, 1) == limit1, "the aura stops at the threshold");
+            helper.assertTrue(mendedTo.applyAsInt(limit1, 1) == limit1, "at the threshold nothing happens");
+            helper.assertTrue(mendedTo.applyAsInt(limit1 + 1, 2) == limit1 + 1 + BeaconLogic.mendingAuraRepair(2),
+                    "level II repairs above the level I threshold");
 
             // Beacon-Gebiet (Mending-Aura, Ofentempo): Effektgebiet des Hauptbeacons und Radius der Neben-Beacons.
             withTerritory(helper, () -> {
@@ -5148,6 +5922,12 @@ public final class DtpGameTests {
                     "firing starts a fast recovery for all goods");
             MarketData.RunningEvent first = data.running().getFirst();
             helper.assertTrue(Math.abs(first.end() - first.start() - DtpConfig.EVENT_FAST_RECOVERY_DAYS.get()) < 1e-9, "runs for the configured days");
+            helper.assertTrue(data.eventType().equals("demand_surge"), "a fast recovery is never followed by another one");
+            // Auch ein Nachfrageschub, der während einer laufenden Erholung kommt, plant keine zweite.
+            for (int i = 0; i < 3; i++) {
+                MarketEvents.fire(server);
+                helper.assertTrue(data.eventType().equals("demand_surge"), "no fast recovery is planned while one runs");
+            }
 
             // Ein Nachfrageschub behält beim Typwechsel seine Gruppe; ohne Gruppe lost er eine aus, nie „alle Waren".
             data.scheduleEvent(600, ores, MarketEvents.Type.FAST_RECOVERY.id());
@@ -5545,9 +6325,9 @@ public final class DtpGameTests {
     }
 
     /**
-     * Mehrfachabbau ins Inventar: Die Drops aller gefällten Stämme, auch des selbst abgebauten, landen beim Spieler,
-     * keiner bleibt am Baum liegen; danach sammelt er kurz in größerem Radius auf. Ist das Inventar voll, fallen die
-     * Drops um den Spieler statt am Baum.
+     * Mehrfachabbau zum Spieler: Die Drops aller gefällten Stämme, auch des selbst abgebauten, fallen ihm vor die Füße
+     * und werden normal aufgehoben, keiner bleibt am Baum liegen; danach zieht ein kurzer Magnet. Ist das Inventar voll,
+     * bleiben die Drops beim Spieler liegen statt am Baum.
      */
     private static void chainInventory(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -5565,11 +6345,14 @@ public final class DtpGameTests {
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
             player.gameMode.destroyBlock(helper.absolutePos(column.getFirst()));
             helper.assertTrue(column.stream().allMatch(p -> helper.getBlockState(p).isAir()), "the whole column is felled");
+            helper.assertTrue(player.getInventory().countItem(Items.OAK_LOG) == 0, "the logs are not inserted directly");
+            pickUp(player);
             int logs = player.getInventory().countItem(Items.OAK_LOG);
-            helper.assertTrue(logs == column.size(), "all logs incl. the first go to the inventory, got " + logs);
-            helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, tree).isEmpty(), "nothing is left lying at the tree");
-            helper.assertTrue(PickupBoost.range(player) == param(PlayerUpgrade.TREE_FELLING, "pickup_range", 1),
-                    "felling a tree widens the pickup range");
+            helper.assertTrue(logs == column.size(), "all logs incl. the first are picked up at the player's feet, got " + logs);
+            helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, tree).isEmpty(),
+                    "nothing is left lying at the tree: " + level.getEntitiesOfClass(ItemEntity.class, tree));
+            helper.assertTrue(ItemMagnet.range(player) == param(PlayerUpgrade.TREE_FELLING, "pickup_range", 1),
+                    "felling a tree starts the magnet");
 
             // Volles Inventar: Die Stämme fallen um den Spieler, nicht am Baum.
             int selected = player.getInventory().getSelectedSlot();
@@ -5580,11 +6363,32 @@ public final class DtpGameTests {
             }
             column.forEach(p -> helper.setBlock(p, Blocks.OAK_LOG));
             player.gameMode.destroyBlock(helper.absolutePos(column.getFirst()));
+            pickUp(player);
             int dropped = level.getEntitiesOfClass(ItemEntity.class, around).stream()
                     .filter(e -> e.getItem().is(Items.OAK_LOG)).mapToInt(e -> e.getItem().getCount()).sum();
             helper.assertTrue(dropped == column.size(), "with a full inventory the logs drop at the player, got " + dropped);
             helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, tree).isEmpty(), "still nothing at the tree");
+
+            // Vein Mining: Das zweite Erz hängt nur diagonal an und liegt ringsum in Stein. Seine Drops erscheinen trotzdem
+            // an den Füßen und gehen über das normale Aufheben (Pickup-Filter anderer Mods greifen).
+            level.getEntitiesOfClass(ItemEntity.class, around.minmax(tree)).forEach(ItemEntity::discard);
+            player.getInventory().clearContent();
+            PlayerUpgrades.of(player).setLevel(PlayerUpgrade.VEIN_MINING, 1);
+            BlockPos.betweenClosed(new BlockPos(0, 1, 0), new BlockPos(3, 4, 3)).forEach(p -> helper.setBlock(p, Blocks.STONE));
+            BlockPos lower = new BlockPos(1, 1, 1);
+            BlockPos enclosed = new BlockPos(2, 2, 2);
+            helper.setBlock(lower, Blocks.IRON_ORE);
+            helper.setBlock(enclosed, Blocks.IRON_ORE);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
+            player.gameMode.destroyBlock(helper.absolutePos(lower));
+            helper.assertTrue(helper.getBlockState(lower).isAir() && helper.getBlockState(enclosed).isAir(), "the diagonal ore is mined too");
+            helper.assertTrue(player.getInventory().countItem(Items.RAW_IRON) == 0, "the ores are not inserted directly");
+            pickUp(player);
+            int ores = player.getInventory().countItem(Items.RAW_IRON);
+            helper.assertTrue(ores == 2, "both ores incl. the enclosed one are picked up at the player's feet, got " + ores);
+            helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, tree).isEmpty(), "nothing is left lying in the vein");
         } finally {
+            BlockPos.betweenClosed(new BlockPos(0, 1, 0), new BlockPos(3, 4, 3)).forEach(p -> helper.setBlock(p, Blocks.AIR));
             column.forEach(p -> helper.setBlock(p, Blocks.AIR));
             level.getEntitiesOfClass(ItemEntity.class, around.minmax(tree)).forEach(ItemEntity::discard);
         }
@@ -5845,6 +6649,23 @@ public final class DtpGameTests {
             helper.assertTrue(boots.produced(b, registries), "offer is recognised as random boots");
         }
 
+        // Rüstung: immer ein Schutz-Typ zuerst, deshalb füllen Dornen nicht mehr fast jeden Contract.
+        Identifier chestId = Identifier.withDefaultNamespace("diamond_chestplate");
+        for (Identifier armorId : List.of(chestId, bootsId)) {
+            ContractTemplates.Template armor = ContractTemplates.all().stream()
+                    .filter(t -> t.item().equals(armorId) && t.randomEnchantments().isPresent()).findFirst().orElseThrow();
+            int thorns = 0;
+            int rolls = 400;
+            for (int i = 0; i < rolls; i++) {
+                Contract a = ContractBoard.create(armor, 4, random, 0.0, registries).orElseThrow();
+                ItemEnchantments wanted = a.displayStack(registries).getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+                helper.assertTrue(wanted.keySet().stream().anyMatch(h -> h.is(EnchantmentTags.ARMOR_EXCLUSIVE)),
+                        armorId + " always asks for a protection: " + wanted);
+                thorns += wanted.keySet().stream().anyMatch(h -> h.is(Enchantments.THORNS)) ? 1 : 0;
+            }
+            helper.assertTrue(thorns < rolls * 0.6, armorId + " asks for thorns too often: " + thorns + "/" + rolls);
+        }
+
         // Gewicht: Die schwerste Vorlage kommt so viel häufiger wie ihr Gewicht verlangt, gemessen gegen die leichteste.
         ContractTemplates.Template bulk = ContractTemplates.all().stream()
                 .max(Comparator.comparingInt(ContractTemplates.Template::weight)).orElseThrow();
@@ -6039,6 +6860,55 @@ public final class DtpGameTests {
     }
 
     /** Der Händler zieht seine Angebote aus den Datenpack-Sets und nimmt nur Silberbeutel. */
+    /**
+     * Angriff auf den Schwarzmarkthändler: Er zieht die Gun und handelt nicht mehr, schießt nach {@code AIM_TICKS} auf
+     * den Angreifer, flieht und ist nach der Flucht weg. Ein zweiter Treffer startet keine zweite Abfolge.
+     */
+    private static void blackmarketTraderDefense(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlackmarketTrader trader = helper.spawn(ModEntities.BLACKMARKET_TRADER.get(), new BlockPos(1, 1, 1));
+        // Ohne KI bleibt er stehen; die Abwehr hängt an seinem eigenen aiStep, den der Test selbst aufruft — so hängt
+        // nichts davon ab, ob die Testchunks gerade Wesen ticken.
+        trader.setNoAi(true);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.snapTo(trader.getX(), trader.getY(), trader.getZ() + 5, 180f, 0f);
+        // Die Attrappe steht nicht in der Welt, der Schuss trifft sie also nicht — aber den Eisengolem in der
+        // Schusslinie: groß genug für jede Schusshöhe, ohne KI, und er brennt nicht in der Sonne.
+        var shield = helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 4));
+        shield.setNoAi(true);
+        shield.snapTo(trader.getX(), trader.getY(), trader.getZ() + 2.5, 0f, 0f);
+        float shieldHealth = shield.getHealth();
+        try {
+            helper.assertFalse(trader.defending(), "a fresh trader is peaceful");
+            trader.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+            helper.assertTrue(trader.defending() && trader.getMainHandItem().is(ModItems.GUN.get()), "the attacked trader draws the gun");
+            helper.assertTrue(trader.mobInteract(player, InteractionHand.MAIN_HAND) == InteractionResult.PASS, "no more trading");
+            long departure = trader.expiresAt();
+
+            for (int i = 0; i < 5; i++) {
+                trader.aiStep();
+            }
+            trader.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+            helper.assertTrue(trader.expiresAt() == departure && trader.defenseTicks() == 5, "a second hit starts no second defense");
+            helper.assertTrue(shield.getHealth() == shieldHealth, "no shot while aiming");
+
+            while (trader.defenseTicks() <= BlackmarketTrader.AIM_TICKS) {
+                trader.aiStep();
+            }
+            helper.assertTrue(!shield.isAlive() || shield.getHealth() < shieldHealth,
+                    "after aiming the trader fires at the attacker, the golem in the line of fire has " + shield.getHealth());
+
+            for (int i = 0; i < BlackmarketTrader.FLEE_TICKS && !trader.isRemoved(); i++) {
+                trader.aiStep();
+            }
+            helper.assertTrue(trader.isRemoved(), "after fleeing the trader is gone, defense tick " + trader.defenseTicks());
+        } finally {
+            trader.discard();
+            shield.discard();
+        }
+        helper.succeed();
+    }
+
     private static void blackmarketOffers(GameTestHelper helper) {
         BlackmarketTrader trader = helper.spawn(ModEntities.BLACKMARKET_TRADER.get(), new BlockPos(1, 1, 1));
         try {
@@ -6060,6 +6930,18 @@ public final class DtpGameTests {
             helper.assertTrue(offers.stream().anyMatch(o -> o.getResult().is(ModItems.CONTRABAND_CRATE.get())), "sells contraband crates");
             trader.stayFor(100);
             helper.assertTrue(trader.expiresAt() == helper.getLevel().getGameTime() + 100, "fixed departure time");
+
+            // Der nächste Händler bietet nichts aus dem Contraband-Set an, was der vorige schon hatte.
+            BlackmarketTrader next = helper.spawn(ModEntities.BLACKMARKET_TRADER.get(), new BlockPos(2, 1, 1));
+            try {
+                Set<Item> before = offers.stream().filter(o -> o.getResult().is(ContrabandItem.TAG)).map(o -> o.getResult().getItem())
+                        .collect(java.util.stream.Collectors.toSet());
+                List<Item> again = next.getOffers().stream().filter(o -> o.getResult().is(ContrabandItem.TAG))
+                        .map(o -> o.getResult().getItem()).filter(before::contains).toList();
+                helper.assertTrue(again.isEmpty(), "the next trader repeats no contraband offer: " + again);
+            } finally {
+                next.discard();
+            }
         } finally {
             trader.discard();
         }
@@ -6470,7 +7352,7 @@ public final class DtpGameTests {
 
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.getInventory().setItem(20, stack);
-        BeaconLogic.mend(player, BeaconLogic.mendingAuraRepair(1));
+        BeaconLogic.mend(player, 1);
         helper.assertTrue(ContrabandItem.charges(player.getInventory().getItem(20)).charges() == 3, "the mending aura does not recharge");
 
         ItemStack book = enchanted(level, Items.ENCHANTED_BOOK, true, Enchantments.UNBREAKING, 3);
@@ -6679,6 +7561,15 @@ public final class DtpGameTests {
             zombie.discard();
             helper.setBlock(wall, Blocks.AIR);
         }
+        // Der Schaden aus der Gun-Datei tötet einen Enderman mit einem Schuss. Gunshot ist kein Projektil, sonst wiche er aus.
+        var enderman = helper.spawn(EntityTypes.ENDERMAN, new BlockPos(1, 1, 5));
+        enderman.setNoAi(true);
+        try {
+            var hit = GunItem.shoot(level, player, player.getEyePosition(), new Vec3(0, 0, 1), 16, GunItem.damage(ModItems.GUN.get().definition()));
+            helper.assertTrue(hit == enderman && !enderman.isAlive(), "one shot kills an enderman: " + hit + ", health " + enderman.getHealth());
+        } finally {
+            enderman.discard();
+        }
         helper.succeed();
     }
 
@@ -6704,6 +7595,39 @@ public final class DtpGameTests {
             helper.setBlock(stone.above(), Blocks.AIR);
             helper.setBlock(stone.east(), Blocks.AIR);
             helper.setBlock(stone, Blocks.AIR);
+        }
+        helper.succeed();
+    }
+
+    /** Jetpack: Schweben in Stufe {@code strength} für {@code seconds}; unter einer Decke keine Zündung und keine Kosten. */
+    private static void contrabandJetpack(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        JetpackItem jetpack = ModItems.JETPACK.get();
+        helper.assertTrue(ContrabandDefinitions.loaded(jetpack), "the jetpack has a datapack definition");
+        ContrabandDefinition def = jetpack.definition();
+        int max = def.maxCharges();
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 1, 1)));
+        player.setPos(at.x, at.y, at.z);
+        BlockPos ceiling = new BlockPos(1, 4, 1);
+        ItemStack stack = ContrabandItem.create(jetpack, max);
+        try {
+            helper.assertTrue(jetpack.tryUse(level, player, stack), "launches under open sky");
+            MobEffectInstance lift = player.getEffect(MobEffects.LEVITATION);
+            helper.assertTrue(lift != null && lift.getAmplifier() == (int) def.param("strength", -1)
+                            && lift.getDuration() == (int) Math.round(def.param("seconds", -1) * 20) && !lift.isVisible(),
+                    "invisible levitation from the datapack values: " + lift);
+            helper.assertTrue(ContrabandItem.charges(stack).charges() == max - 1, "one charge used: " + ContrabandItem.charges(stack));
+
+            player.removeEffect(MobEffects.LEVITATION);
+            player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(stack));
+            helper.setBlock(ceiling, Blocks.STONE);
+            helper.assertFalse(jetpack.tryUse(level, player, stack), "no launch under a ceiling");
+            helper.assertFalse(player.hasEffect(MobEffects.LEVITATION), "no lift under a ceiling");
+            helper.assertTrue(ContrabandItem.charges(stack).charges() == max - 1, "a refused launch costs nothing");
+            helper.assertFalse(player.getCooldowns().isOnCooldown(stack), "a refused launch starts no cooldown");
+        } finally {
+            helper.setBlock(ceiling, Blocks.AIR);
         }
         helper.succeed();
     }
@@ -7041,11 +7965,11 @@ public final class DtpGameTests {
                 "personal_upgrade", "server_upgrade", "relay_beacon", "open_world")) {
             helper.assertTrue(server.getAdvancements().get(id("progression/" + name)) != null, "advancement not loaded: progression/" + name);
         }
-        UpgradeTrigger.TriggerInstance border = new UpgradeTrigger.TriggerInstance(Optional.empty(), Optional.of("border"),
-                MinMaxBounds.Ints.atLeast(11));
-        helper.assertTrue(border.matches("border", 11), "border 11 matches");
-        helper.assertTrue(!border.matches("border", 10), "border 10 does not");
-        helper.assertTrue(!border.matches("anvil_cap", 11), "another upgrade does not");
+        UpgradeTrigger.TriggerInstance border = new UpgradeTrigger.TriggerInstance(Optional.empty(), Optional.of("border_removal"),
+                MinMaxBounds.Ints.atLeast(1));
+        helper.assertTrue(border.matches("border_removal", 1), "lifting the border matches");
+        helper.assertTrue(!border.matches("border", 10), "the last border level does not");
+        helper.assertTrue(!border.matches("anvil_cap", 1), "another upgrade does not");
         helper.succeed();
     }
 
@@ -7086,8 +8010,9 @@ public final class DtpGameTests {
     }
 
     /**
-     * Händlerware: Das Öffnen des Handelsfensters markiert die Angebote eines Dorfbewohners, nicht die Smaragde und
-     * nicht den Schwarzmarkt. Ein Handel markiert Angebote nach, die erst danach dazukamen.
+     * Händlerware: Das Öffnen des Handelsfensters markiert die Angebote eines Dorfbewohners aus {@code #dtp:merchant_goods},
+     * nicht Smaragde, Farben oder Blöcke und nicht den Schwarzmarkt. Ein Handel markiert Angebote nach, die erst danach
+     * dazukamen. Alte Markierungen außerhalb des Tags fallen beim Öffnen und beim Einloggen weg.
      */
     private static void merchantGoodsOffers(GameTestHelper helper) {
         ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
@@ -7098,13 +8023,35 @@ public final class DtpGameTests {
             villager.getOffers().clear();
             MerchantOffer cake = new MerchantOffer(new ItemCost(Items.EMERALD), new ItemStack(Items.CAKE), 12, 1, 0.05f);
             MerchantOffer emerald = new MerchantOffer(new ItemCost(Items.WHEAT, 20), new ItemStack(Items.EMERALD), 12, 1, 0.05f);
+            MerchantOffer wool = new MerchantOffer(new ItemCost(Items.EMERALD), new ItemStack(Items.WOOL.white()), 12, 1, 0.05f);
+            MerchantOffer oldDye = new MerchantOffer(new ItemCost(Items.EMERALD), new ItemStack(Items.DYE.red(), 3), 12, 1, 0.05f);
+            MerchantGoods.inherit(oldDye.getResult());
             villager.getOffers().add(cake);
             villager.getOffers().add(emerald);
+            villager.getOffers().add(wool);
+            villager.getOffers().add(oldDye);
             villager.setTradingPlayer(player);
             NeoForge.EVENT_BUS.post(new PlayerContainerEvent.Open(player, new MerchantMenu(1, player.getInventory(), villager)));
             helper.assertTrue(MerchantGoods.isMarked(cake.getResult()), "the villager's cake is marked when the menu opens");
             helper.assertTrue(MerchantGoods.isMarked(cake.assemble()), "the bought copy keeps the mark");
             helper.assertFalse(MerchantGoods.isMarked(emerald.getResult()), "emeralds stay plain");
+            helper.assertFalse(MerchantGoods.isMarked(wool.getResult()), "placeable blocks stay plain");
+            helper.assertFalse(MerchantGoods.isMarked(oldDye.getResult()), "an old mark on dye is removed when the menu opens");
+
+            // Altbestand im Inventar: Farbe verliert die Markierung, ein Werkzeug mit geerbter Markierung nicht.
+            ItemStack heldDye = new ItemStack(Items.DYE.red(), 5);
+            MerchantGoods.inherit(heldDye);
+            ItemStack inheritedTrident = new ItemStack(Items.TRIDENT);
+            MerchantGoods.inherit(inheritedTrident);
+            player.getInventory().setItem(0, heldDye);
+            player.getEnderChestInventory().setItem(0, inheritedTrident);
+            // Der Login-Handler ruft genau das auf; das Event selbst würde an Testspieler ohne Verbindung Pakete senden.
+            MerchantGoods.unmarkLegacy(player.getInventory());
+            MerchantGoods.unmarkLegacy(player.getEnderChestInventory());
+            helper.assertFalse(MerchantGoods.isMarked(player.getInventory().getItem(0)), "login removes old marks on dye");
+            helper.assertTrue(MerchantGoods.isMarked(player.getEnderChestInventory().getItem(0)), "an inherited mark on a trident stays");
+            player.getInventory().setItem(0, ItemStack.EMPTY);
+            player.getEnderChestInventory().setItem(0, ItemStack.EMPTY);
             ItemStack before = cake.getResult().copy();
             MerchantGoods.markOffers(villager.getOffers());
             helper.assertTrue(ItemStack.isSameItemSameComponents(before, cake.getResult()), "marking twice changes nothing");
@@ -7175,13 +8122,16 @@ public final class DtpGameTests {
         ItemStack wool = new ItemStack(Items.WOOL.white());
         ItemStack boughtWool = wool.copy();
         MerchantGoods.mark(boughtWool);
+        helper.assertFalse(MerchantGoods.isMarked(boughtWool), "wool is not in #dtp:merchant_goods");
+        // Markierte Wolle gibt es nur noch aus alten Ständen; die Sperre muss trotzdem greifen.
+        MerchantGoods.inherit(boughtWool);
         helper.assertTrue(TradeList.lookup(wool).isPresent(), "control: shorn wool is tradable");
         helper.assertTrue(TradeList.lookup(boughtWool).isEmpty(), "bought wool is not");
         Contract woolContract = Contract.offer(Identifier.withDefaultNamespace("white_wool"), Optional.of(id("wool")),
                 DataComponentMatchers.ANY, 64, 2000, 1, 0.0);
         helper.assertTrue(woolContract.matches(wool) && !woolContract.matches(boughtWool), "the wool group ignores bought wool");
         ItemStack ominous = Raid.getOminousBannerInstance(level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN));
-        MerchantGoods.mark(ominous);
+        MerchantGoods.inherit(ominous);
         helper.assertTrue(TradeList.lookup(ominous).isEmpty(), "entries with a condition refuse merchant goods too");
 
         ItemStack boots = new ItemStack(Items.LEATHER_BOOTS);
@@ -7192,7 +8142,16 @@ public final class DtpGameTests {
 
         ItemStack emerald = new ItemStack(Items.EMERALD);
         MerchantGoods.mark(emerald);
-        helper.assertFalse(MerchantGoods.isMarked(emerald), "emeralds are exempt");
+        helper.assertFalse(MerchantGoods.isMarked(emerald), "emeralds are not merchant goods");
+        ItemStack dye = new ItemStack(Items.DYE.blue());
+        MerchantGoods.mark(dye);
+        helper.assertTrue(!MerchantGoods.isMarked(dye) && ItemStack.isSameItemSameComponents(dye, new ItemStack(Items.DYE.blue())),
+                "bought dye stays plain and stacks with other dye");
+        ItemStack trident = new ItemStack(Items.TRIDENT);
+        MerchantGoods.mark(trident);
+        helper.assertFalse(MerchantGoods.isMarked(trident), "mark() only marks tagged items");
+        MerchantGoods.inherit(trident);
+        helper.assertTrue(MerchantGoods.isMarked(trident), "inherit() marks any item");
         helper.succeed();
     }
 
@@ -7255,7 +8214,9 @@ public final class DtpGameTests {
     }
 
     /**
-     * Pool-Prüfung gegen das Waschen von Händlerware. Fehlschlag, wenn ein Contract-Item oder eine Ware der Handelsliste
+     * Pool-Prüfung gegen das Waschen von Händlerware. Händlerware ist hier, was ein Dorfbewohner-Beruf verkauft und in
+     * {@code #dtp:merchant_goods} steht; alles andere ist absichtlich frei. Fehlschlag, wenn ein Contract-Item oder eine
+     * Ware der Handelsliste
      * <ul>
      * <li>ein Block ist, den ein Dorfbewohner-Beruf verkauft und der sich nach dem Platzieren selbst wieder abbauen
      * lässt — die Markierung ginge dabei verloren —, oder</li>
@@ -7276,7 +8237,7 @@ public final class DtpGameTests {
             }
             JsonElement json = VillagerTrade.CODEC.encodeStart(ops, holder.value()).getOrThrow();
             Item gives = BuiltInRegistries.ITEM.getValue(Identifier.parse(json.getAsJsonObject().getAsJsonObject("gives").get("id").getAsString()));
-            if (!trade.getPath().startsWith("wandering_trader/") && !new ItemStack(gives).is(MerchantGoods.EXEMPT)) {
+            if (!trade.getPath().startsWith("wandering_trader/") && new ItemStack(gives).is(MerchantGoods.GOODS)) {
                 professionGoods.add(gives);
             }
         });
@@ -7287,12 +8248,11 @@ public final class DtpGameTests {
             pool.add(BuiltInRegistries.ITEM.getValue(t.item()));
             t.key().ifPresent(key -> pool.addAll(TradeList.members(key)));
         }
-        // Bewusst hingenommen, weil jeder Block einzeln von Hand gelegt werden muss; bepreist nach D1/D2 (docs/60):
-        // Wolle (Schäfer) und Redstone (Geistlicher) verlieren beim Abbauen die Markierung. Das weiße Banner steht nur als
+        // Bewusst hingenommen: Redstone (Geistlicher) verliert als Staub auf dem Boden beim Abbauen die Markierung,
+        // jedes Stück muss aber einzeln gelegt werden; bepreist nach D1/D2 (docs/60). Das weiße Banner steht nur als
         // Böses Banner auf der Liste, das sich nicht craften lässt. Der Goldene Apfel braucht einen Apfel (Bauer), sein
         // Zutatenwert ist aber zu 91 % Gold.
         Set<Item> accepted = new HashSet<>(List.of(Items.REDSTONE, Items.BANNER.white(), Items.GOLDEN_APPLE));
-        TradeList.members(id("wool")).forEach(accepted::add);
 
         List<String> problems = new ArrayList<>();
         BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
