@@ -34,7 +34,7 @@ Danach VSCodium neu starten. Flatpak blendet außerdem die Daten anderer Flatpak
 ./gradlew build          # Ergebnis: build/libs/dtp-26.3-<version>.jar
 ```
 
-Die Version steht als `mod_version` in `gradle.properties` (derzeit `5.0.0`). Der Dateiname enthält die Minecraft-Version, damit beim Download klar ist, wofür die Jar gedacht ist.
+Lokal gilt `mod_version` aus `gradle.properties`; Releases nehmen die Version aus dem Git-Tag (`v5.2.2` → `5.2.2`). Der Dateiname enthält die Minecraft-Version, damit beim Download klar ist, wofür die Jar gedacht ist.
 
 ---
 
@@ -65,9 +65,9 @@ Vor jedem Build und Spielstart läuft außerdem `./gradlew validateFishingFinds`
 
 Der Hook `.githooks/pre-push` läuft vor jedem `git push` und führt `scripts/gametests.sh` aus (Asset-Prüfung und GameTests ohne optionale Mods). Schlägt etwas fehl, bricht der Push ab. Getestet wird der Arbeitsstand, nicht genau der gepushte Commit; reine Tag-Pushes überspringen die Tests. Der Hook lässt sich mit `--no-verify` umgehen und erspart also nur rote Läufe auf GitHub.
 
-Verbindlich ist GitHub Actions (`.github/workflows/build.yml`): Bei jedem Push auf `main` und jedem Pull Request laufen Build und GameTests **ohne und mit** `-Pwith_compat=true` und `check_assets.py`. Die gebaute Jar liegt 14 Tage als Artefakt `dtp-jar` am Lauf. Ein Versions-Tag `vX.Y.Z` startet `.github/workflows/release.yml` und legt einen Release-Entwurf an.
+Verbindlich ist GitHub Actions (`.github/workflows/build.yml`): Bei jedem Push auf `main` und jedem Pull Request laufen Build und GameTests **ohne und mit** `-Pwith_compat=true` und `check_assets.py`. Die gebaute Jar liegt 14 Tage als Artefakt `dtp-jar` am Lauf. Ein Versions-Tag `vX.Y.Z` startet `.github/workflows/release.yml` und veröffentlicht einen Release mit der Jar; die Version der Jar kommt aus dem Tag.
 
-Hook einschalten (einmalig): `git config core.hooksPath .githooks`. Neue Version: `mod_version` in `gradle.properties` erhöhen, committen, pushen, nach grünem Lauf `git tag vX.Y.Z && git push origin vX.Y.Z`; den Release-Entwurf auf GitHub prüfen und veröffentlichen.
+Hook einschalten (einmalig): `git config core.hooksPath .githooks`. Neue Version: nach grünem Lauf auf `main` `git tag vX.Y.Z && git push origin vX.Y.Z` – `gradle.properties` muss dafür nicht angepasst werden.
 
 ### 2. Entwicklungs-Client
 

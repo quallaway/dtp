@@ -287,8 +287,8 @@ Umgesetzt als Reiter **Einnahmen**, siehe [Statistik-Tafel](18-statistik.md#einn
 
 Fälle, die nur mit einem zweiten Spieler bzw. einem Nicht-Admin prüfbar sind.
 
-- [ ] 🧪 **Heilimpuls** (Skill `heal_pulse`): gibt Regeneration dem Auslöser und allen Spielern im Umkreis von 6 Blöcken; mit zweitem Spieler prüfen, dass beide Regeneration erhalten.
-- [ ] 🧪 **Rechte der `/dtp`-Befehle**: Ein Spieler ohne OP (unter Berechtigungsstufe 2) kann `/dtp admin …` und `/dtp beacon y` weder ausführen noch per Tab vervollständigen, `/dtp help` listet sie nicht; `/dtp price` funktioniert.
+- [x] 🧪 **Heilimpuls** (Skill `heal_pulse`): gibt Regeneration dem Auslöser und allen Spielern im Umkreis von 6 Blöcken; mit zweitem Spieler prüfen, dass beide Regeneration erhalten.
+- [x] 🧪 **Rechte der `/dtp`-Befehle**: Ein Spieler ohne OP (unter Berechtigungsstufe 2) kann `/dtp admin …` und `/dtp beacon y` weder ausführen noch per Tab vervollständigen, `/dtp help` listet sie nicht; `/dtp price` funktioniert.
 - [x] 🧪 **Multiplayer**: Die Fähigkeitstaste wirkt nur mit ausgerüstetem Skill.
 - [x] 🧪 Im Spiel prüfen: `/dtp admin market event fire fast_recovery`, zwei Waren verschiedener Gruppen verkaufen; der Druck steigt weniger, und die Erholung läuft für beide schneller.
 
