@@ -1,6 +1,6 @@
-# Legt zu einem Versions-Tag (v5.0.0) einen Release-ENTWURF mit der Jar an.
-# Ablauf: Tag prüfen → bauen und testen (build.yml) → Entwurf anlegen.
-# Veröffentlicht wird von Hand auf GitHub, nachdem die Notizen ergänzt sind.
+# Legt zu einem Versions-Tag (v5.0.0) einen Release mit der Jar an.
+# Ablauf: Tag prüfen → bauen und testen (build.yml) → Release veröffentlichen.
+# Die Notizen erzeugt GitHub automatisch (--generate-notes).
 name: Release
 
 on:
@@ -11,21 +11,19 @@ permissions:
   contents: read
 
 jobs:
-  # Der Tag muss genau "v" + mod_version aus gradle.properties sein, sonst trägt der Release die falsche Jar.
+  # Die Version kommt aus dem Tag (v5.2.2 → 5.2.2) und wird beim Bauen als -Pmod_version übergeben;
+  # mod_version in gradle.properties gilt nur noch für lokale Builds.
   check:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Compare tag with mod_version
+      - name: Read version from tag
         id: version
         run: |
-          version="$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '[:space:]')"
-          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME passt nicht zu mod_version=$version in gradle.properties (erwartet: v$version)."
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME ist keine Version der Form vX.Y.Z."
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -33,6 +31,8 @@ jobs:
   test:
     needs: check
     uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.check.outputs.version }}
 
   release:
     needs: [check, test]
@@ -46,14 +46,13 @@ jobs:
           name: dtp-jar
           path: dist
 
-      - name: Create draft release
+      - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.check.outputs.version }}
         run: |
           gh release create "$GITHUB_REF_NAME" dist/*.jar \
             --repo "$GITHUB_REPOSITORY" \
-            --draft \
             --verify-tag \
             --title "DTP $VERSION" \
             --generate-notes

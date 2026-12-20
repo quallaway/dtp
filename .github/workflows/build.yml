@@ -9,6 +9,12 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      # Von release.yml aus dem Tag gesetzt; überschreibt mod_version aus gradle.properties.
+      version:
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -45,7 +51,14 @@ jobs:
         run: python3 scripts/check_assets.py
 
       - name: Build and run GameTests
-        run: ./gradlew build runGameTestServer -Pwith_compat=${{ matrix.compat }}
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          args=(build runGameTestServer -Pwith_compat=${{ matrix.compat }})
+          if [ -n "$VERSION" ]; then
+            args+=("-Pmod_version=$VERSION")
+          fi
+          ./gradlew "${args[@]}"
 
       # Die Jar ist in beiden Läufen gleich (die optionalen Mods stecken nie darin), daher nur einmal hochladen.
       - name: Upload jar
