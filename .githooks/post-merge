@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Nach git pull (Merge oder Fast-Forward): mod_version aus dem neuesten Tag übernehmen.
+exec "$(git rev-parse --show-toplevel)/.githooks/sync-version"

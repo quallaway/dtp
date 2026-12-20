@@ -67,7 +67,7 @@ Der Hook `.githooks/pre-push` läuft vor jedem `git push` und führt `scripts/ga
 
 Verbindlich ist GitHub Actions (`.github/workflows/build.yml`): Bei jedem Push auf `main` und jedem Pull Request laufen Build und GameTests **ohne und mit** `-Pwith_compat=true` und `check_assets.py`. Die gebaute Jar liegt 14 Tage als Artefakt `dtp-jar` am Lauf. Ein Versions-Tag `vX.Y.Z` startet `.github/workflows/release.yml` und veröffentlicht einen Release mit der Jar; die Version der Jar kommt aus dem Tag.
 
-Hook einschalten (einmalig): `git config core.hooksPath .githooks`. Neue Version: nach grünem Lauf auf `main` `git tag vX.Y.Z && git push origin vX.Y.Z` – `gradle.properties` muss dafür nicht angepasst werden.
+Hook einschalten (einmalig): `git config core.hooksPath .githooks`. Neue Version: nach grünem Lauf auf `main` `git tag vX.Y.Z && git push origin vX.Y.Z` – `gradle.properties` muss dafür nicht angepasst werden. Nach jedem `git pull` setzen die Hooks `post-merge`/`post-rewrite` (`.githooks/sync-version`) `mod_version` per `sed` auf den neuesten erreichbaren Tag.
 
 ### 2. Entwicklungs-Client
 

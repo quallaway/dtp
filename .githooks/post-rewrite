@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Nach git pull --rebase: mod_version aus dem neuesten Tag übernehmen. Bei git commit --amend ($1 = amend) nicht.
+[[ "${1:-}" == "rebase" ]] || exit 0
+exec "$(git rev-parse --show-toplevel)/.githooks/sync-version"

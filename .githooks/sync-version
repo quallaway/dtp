@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Setzt mod_version in gradle.properties auf den neuesten Versions-Tag (v5.2.2 → 5.2.2), der vom aktuellen Commit
+# erreichbar ist. Aufgerufen von post-merge und post-rewrite, also nach jedem git pull. Einschalten (einmalig):
+# git config core.hooksPath .githooks
+#
+# Releases hängen nicht davon ab: release.yml nimmt die Version direkt aus dem Tag. Der Hook hält nur lokale Builds
+# auf demselben Stand. Gibt es keinen Tag oder stimmt die Version schon, bleibt die Datei unberührt.
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+tag="$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null)" || exit 0
+version="${tag#v}"
+
+current="$(sed -n 's/^mod_version=//p' gradle.properties)"
+[[ "$current" == "$version" ]] && exit 0
+
+sed -i "s/^mod_version=.*/mod_version=$version/" gradle.properties
+echo "sync-version: mod_version $current → $version (aus Tag $tag)"
